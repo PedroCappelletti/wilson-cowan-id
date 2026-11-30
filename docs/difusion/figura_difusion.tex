@@ -1,0 +1,169 @@
+% Esquema completo para difusión y para el punto 9 del Informe Final: el
+% sistema real (ratón del póster), el simulador, el entrenamiento del modelo
+% gray-box y los dos lazos con el mismo controlador.
+% Compilar con XeLaTeX. Usa raton.png, la ilustración del póster.
+\documentclass[border=10pt]{standalone}
+\usepackage{fontspec}
+\IfFontExistsTF{Arial}{\setmainfont{Arial}}{\setmainfont{TeX Gyre Heros}}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\definecolor{azul}{HTML}{1F5F99}
+\definecolor{azulc}{HTML}{E3EDF7}
+\definecolor{naranja}{HTML}{C8590E}
+\definecolor{naranjac}{HTML}{FBEADF}
+\definecolor{verde}{HTML}{1B8F66}
+\definecolor{verdec}{HTML}{DDF2EA}
+\definecolor{gris}{HTML}{5C5C58}
+\definecolor{grisc}{HTML}{F1F0EC}
+\definecolor{fondo}{HTML}{F6F6F2}
+% los paneles de fondo van debajo del contorno del bloque Wilson-Cowan
+\pgfdeclarelayer{fondos}
+\pgfsetlayers{fondos,background,main}
+\begin{document}
+\begin{tikzpicture}[
+  font=\fontsize{20}{24}\selectfont,
+  >={Stealth[length=9pt,width=8pt]},
+  caja/.style={draw=gris, fill=grisc, line width=1.3pt, rounded corners=4mm,
+               align=center, inner xsep=4mm, inner ysep=3.5mm},
+  pert/.style={caja, draw=naranja, fill=naranjac},
+  fl/.style={->, line width=1.3pt, draw=gris},
+  fb/.style={->, line width=1.3pt, dashed, draw=azul},
+  rot/.style={font=\fontsize{22}{26}\selectfont\bfseries},
+  chico/.style={font=\fontsize{17}{20}\selectfont, color=gris},
+  panel/.style={draw=gris!60, fill=white, line width=1pt, minimum width=8.4cm, minimum height=3.6cm}]
+
+% ---------------------------------------------------------------- sistema real
+\node[caja] (luz) at (2.5,0) {luz\\$P(t),\,Q(t)$};
+\node[right=9mm of luz, inner sep=0] (bio) {\includegraphics[width=15cm]{raton.png}};
+\node[caja, right=9mm of bio] (lfp) {LFP\\$s(t)$};
+\draw[fl] (luz) -- (bio);
+\draw[fl] (bio) -- (lfp);
+\node[rot, color=azul, anchor=south west] (treal) at ([yshift=2mm]bio.north -| luz.west) {Sistema real};
+
+% ---------------------------------------------------------------- simulador
+\node (p1) at (0,-6.6) {$P,Q$};
+\node[pert, right=9mm of p1, minimum width=8.6cm, minimum height=3.4cm] (act)
+  {actuador\\{\fontsize{17}{20}\selectfont filtro de 1 ms y recorte}\\{\fontsize{17}{20}\selectfont de $P,Q$ filtrados en $\pm 3$}};
+\node[pert, minimum width=7.0cm, minimum height=2.1cm, anchor=north west] (refr)
+  at ([xshift=1.35cm, yshift=-0.15cm]act.east)
+  {refractariedad\\{\fontsize{17}{20}\selectfont factor $(1 - r\,x)$, $r = 0{,}1$}};
+\node[anchor=south, inner sep=1mm] (wct) at ([yshift=1mm]refr.north) {Wilson-Cowan};
+\begin{scope}[on background layer]
+  \node[draw=gris, fill=grisc, line width=1.3pt, rounded corners=4mm, inner sep=2.5mm,
+        fit=(wct)(refr)] (wc1) {};
+\end{scope}
+\node[right=9mm of wc1] (y1) {$(I,E)$};
+\node[chico, above=1mm of y1] {+ ruido};
+\draw[fl] (p1) -- (act);
+\draw[fl] (act.east) -- (act.east -| wc1.west);
+\draw[fl] (wc1) -- (y1);
+\node[rot, color=gris, anchor=south west] (tsim) at ([yshift=3mm]act.north -| p1.west) {Simulador};
+\node[chico, anchor=west, align=left] (nota) at ([xshift=1.4cm, yshift=0.7cm]y1.east)
+  {en naranja, lo que el\\white-box no incluye\\(una perturbación por planta)};
+\draw[->, line width=1.5pt, dashed, draw=azul]
+  ([xshift=1.5cm]bio.south) -- node[right=2mm, pos=0.45, chico, color=azul] {se simula como}
+  ([xshift=1.5cm, yshift=1mm]bio.south |- wc1.north);
+
+% ---------------------------------------------------------------- 1, entrenamiento
+\node (p2) at ([yshift=-7.6cm]p1) {$P,Q$};
+\node[caja, minimum width=8.6cm] (wc2) at (act.center |- p2) {$f_{\mathrm{WC}}(x,u;\hat\beta)$};
+\node[draw=gris, circle, line width=1.3pt, inner sep=2.5mm] (sum) at (wc1.center |- p2) {$+$};
+\node[caja, right=10mm of sum] (int) {$\displaystyle\int$};
+\node[right=9mm of int] (est) {$(\hat I,\hat E)$};
+\node[caja, draw=verde, fill=verdec, minimum width=5cm] (red)
+  at ([yshift=-3.1cm]$(wc2.east)!0.5!(sum.west)$) {$\mathcal{N}_\phi(\xi)$};
+\draw[fl] (p2) -- (wc2);
+\draw[fl] (wc2) -- (sum);
+\draw[fl] (sum) -- node[above] {$\dot x$} (int);
+\draw[fl] (int) -- (est);
+\draw[fl] (red.east) -| (sum);
+\draw[fl] (p2.south) |- (red.west);
+\node[chico, anchor=north west, align=left] (leyenda) at ([xshift=4mm, yshift=-4mm]p2.south |- red.west)
+  {$\hat\beta$: parámetros de $f_{\mathrm{WC}}$\\
+   $\phi$: pesos de la red\\
+   $\xi$: estado actual, historia del\\comando o filtro entrenable};
+\node[chico, anchor=west, align=left] (notabe) at ([xshift=6mm]sum.center |- red)
+  {el backbone expandido\\no usa red, agrega el\\actuador o la refractariedad\\a $f_{\mathrm{WC}}$};
+
+\node[caja, draw=azul, fill=azulc] (loss) at ([xshift=4.4cm]est) {$\mathcal{L}$};
+\draw[fl] (y1.south) -- ++(0,-1.0) -| node[pos=0.72, right, chico] {datos} (loss.north);
+\draw[fl] (est) -- (loss);
+\node[chico, right=3mm of loss, align=left] (lossx) {error en ventanas\\de 5 ms};
+\node[draw=gris!60, fill=white, line width=1pt, rounded corners=3mm, align=left, inner sep=3mm,
+      anchor=north west] (metab) at ([xshift=-1mm, yshift=-0.9cm]lossx.south west)
+  {{\fontsize{17}{20}\selectfont\bfseries métricas en lazo abierto}\\[1mm]
+   {\fontsize{17}{20}\selectfont NRMSE en los escenarios de test}\\
+   {\fontsize{17}{20}\selectfont error de los parámetros $\hat\beta$}\\
+   {\fontsize{17}{20}\selectfont $R^2$ del término omitido}};
+\coordinate (fbY) at ([yshift=-1.9cm]red.south);
+\coordinate (wcin) at ([xshift=-1.8cm]wc2.south east);
+\draw[line width=1.3pt, dashed, draw=azul]
+  (loss.south) |- (fbY) -- (fbY -| wcin);
+\draw[fb] (fbY -| red) -- (red.south);
+\draw[fb] (fbY -| wcin) -- (wcin);
+\node[chico, color=azul, anchor=north] at ([yshift=-0.1cm]fbY -| sum) {actualiza $\hat\beta$ y $\phi$};
+
+\node[rot, color=azul, anchor=south west] (tent) at ([yshift=1.3cm]p2.west |- wc2.north)
+  {1 \enspace Entrenamiento del modelo gray-box con los datos del simulador};
+
+% ---------------------------------------------------------------- 2, lazo cerrado
+\coordinate (base) at ([yshift=-8.6cm]fbY -| p1.west);
+\node[caja, anchor=west, minimum height=2.4cm] (ref) at (base) {referencia\\$r_I(t),\,r_E(t)$};
+\node[caja, minimum width=7.2cm] (c1) at ([xshift=11.0cm, yshift=2.6cm]base)
+  {controlador IMC\\{\fontsize{17}{20}\selectfont Martínez et al. (2022)}};
+\node[caja, minimum width=7.2cm] (c2) at ([xshift=11.0cm, yshift=-2.6cm]base)
+  {el mismo\\controlador};
+\node[caja, minimum width=6.6cm, minimum height=2.2cm] (sim) at ([xshift=10.0cm]c1)
+  {simulador\\{\fontsize{17}{20}\selectfont con la perturbación}};
+\node[caja, draw=azul, fill=azulc, minimum width=6.6cm, minimum height=2.2cm] (mod)
+  at ([xshift=10.0cm]c2) {modelo\\identificado en 1};
+\draw[fl] (ref.east) -- ++(1.6,0) coordinate (bif) |- (c1.west);
+\draw[fl] (bif) |- (c2.west);
+\draw[fl] (c1) -- node[above] {$P,Q$} (sim);
+\draw[fl] (c2) -- node[above] {$P,Q$} (mod);
+\draw[fl] (sim.north) -- ++(0,1.0) -| node[pos=0.25, above, chico] {$I,E$: lazo con el simulador} (c1.north);
+\draw[fl] (mod.south) -- ++(0,-1.0) -| node[pos=0.25, below, chico] {$\hat I,\hat E$: lazo con el modelo} (c2.south);
+
+% comparación: un panel por lazo, cada uno con la referencia punteada
+\node[panel] (cmpS) at ([xshift=9.6cm]sim.east |- sim) {};
+\node[panel] (cmpM) at ([xshift=9.6cm]mod.east |- mod) {};
+\foreach \p/\col/\fase in {cmpS/gris/0.16, cmpM/azul/0.12} {
+  \begin{scope}[shift={(\p.center)}]
+    \draw[line width=1.6pt, color=black!70, dash pattern=on 1.5pt off 3.5pt, domain=-3.7:3.7, samples=160]
+      plot (\x, {0.95*sin(deg(1.9*\x))*(0.75+0.25*cos(deg(0.8*\x)))});
+    \draw[line width=2.2pt, color=\col, domain=-3.7:3.7, samples=160]
+      plot (\x, {0.92*sin(deg(1.9*\x-\fase))*(0.75+0.25*cos(deg(0.8*\x)))});
+  \end{scope}
+}
+\node[chico, anchor=south west] at (cmpS.north west) {lazo con el simulador};
+\node[chico, anchor=south west, color=azul] at (cmpM.north west) {lazo con el modelo};
+\node[rot, color=gris, anchor=south] (tcmp) at ([yshift=1.0cm]cmpS.north) {comparación en lazo cerrado};
+\draw[fl] (sim.east) -- (cmpS.west);
+\draw[fl] (mod.east) -- (cmpM.west);
+\draw[<->, line width=1.3pt, draw=gris] ([xshift=6mm]cmpS.south east) -- ([xshift=6mm]cmpM.north east)
+  node[midway, right=2mm, chico, align=left] (distlab) {distancia\\entre lazos};
+\node[chico, anchor=north east, align=right] at ([yshift=-1mm]cmpM.south east)
+  {punteada: referencia};
+\node[draw=gris!60, fill=white, line width=1pt, rounded corners=3mm, align=left, inner sep=3mm,
+      anchor=north west] (dist) at ([yshift=-1.6cm]cmpM.south west)
+  {{\fontsize{17}{20}\selectfont\bfseries métricas en lazo cerrado}\\[1mm]
+   {\fontsize{17}{20}\selectfont distancia entre los dos lazos}\\
+   {\fontsize{17}{20}\selectfont RMSE de seguimiento de cada}\\
+   {\fontsize{17}{20}\selectfont lazo contra la referencia}};
+
+\node[rot, color=azul, anchor=south west] (tlc) at ([yshift=2.0cm]ref.west |- c1.north)
+  {2 \enspace Lazo cerrado: el mismo controlador con el simulador y con el modelo};
+
+% ---------------------------------------------------------------- fondos
+\coordinate (f1) at ([yshift=-1.0cm]fbY -| p2.west);
+\coordinate (f3) at ([yshift=1.2cm]sim.north);
+\coordinate (f4) at ([yshift=-1.4cm]mod.south);
+\begin{pgfonlayer}{fondos}
+  \node[fill=fondo, rounded corners=6mm, inner sep=6mm, fit=(treal)(luz)(bio)(lfp)] {};
+  \node[fill=fondo, rounded corners=6mm, inner sep=6mm, fit=(tsim)(p1)(act)(wc1)(y1)(nota)] {};
+  \node[fill=fondo, rounded corners=6mm, inner sep=6mm, fit=(tent)(p2)(red)(leyenda)(loss)(lossx)(metab)(f1)] {};
+  \node[fill=fondo, rounded corners=6mm, inner sep=6mm, fit=(tlc)(ref)(f3)(f4)(tcmp)(cmpS)(cmpM)(dist)(distlab)] {};
+\end{pgfonlayer}
+\end{tikzpicture}
+\end{document}
