@@ -59,8 +59,6 @@
 \draw[fl] (act.east) -- (act.east -| wc1.west);
 \draw[fl] (wc1) -- (y1);
 \node[rot, color=gris, anchor=south west] (tsim) at ([yshift=3mm]act.north -| p1.west) {Simulador};
-\node[chico, anchor=west, align=left] (nota) at ([xshift=1.4cm, yshift=0.7cm]y1.east)
-  {en naranja, lo que el\\white-box no incluye\\(una perturbación por planta)};
 \draw[->, line width=1.5pt, dashed, draw=azul]
   ([xshift=1.5cm]bio.south) -- node[right=2mm, pos=0.45, chico, color=azul] {se simula como}
   ([xshift=1.5cm, yshift=1mm]bio.south |- wc1.north);
@@ -87,6 +85,9 @@
   {el backbone expandido\\no usa red, agrega el\\actuador o la refractariedad\\a $f_{\mathrm{WC}}$};
 
 \node[caja, draw=azul, fill=azulc] (loss) at ([xshift=4.4cm]est) {$\mathcal{L}$};
+\node[chico, anchor=west, align=left] (nota) at ([xshift=1.0cm, yshift=0.4cm]loss.east |- y1)
+  {en naranja, lo que el\\white-box no incluye\\(una perturbación por planta)\\[3mm]
+   el actuador transforma el\\comando antes de la red;\\la refractariedad depende\\del estado y va dentro\\de la dinámica};
 \draw[fl] (y1.south) -- ++(0,-1.0) -| node[pos=0.72, right, chico] {datos} (loss.north);
 \draw[fl] (est) -- (loss);
 \node[chico, right=3mm of loss, align=left] (lossx) {error en ventanas\\de 5 ms};
@@ -108,11 +109,11 @@
   {1 \enspace Entrenamiento del modelo gray-box con los datos del simulador};
 
 % ---------------------------------------------------------------- 2, lazo cerrado
-\coordinate (base) at ([yshift=-8.6cm]fbY -| p1.west);
+\coordinate (base) at ([yshift=-11.0cm]fbY -| p1.west);
 \node[caja, anchor=west, minimum height=2.4cm] (ref) at (base) {referencia\\$r_I(t),\,r_E(t)$};
-\node[caja, minimum width=7.2cm] (c1) at ([xshift=11.0cm, yshift=2.6cm]base)
+\node[caja, minimum width=7.2cm] (c1) at ([xshift=11.0cm, yshift=4.0cm]base)
   {controlador IMC\\{\fontsize{17}{20}\selectfont Martínez et al. (2022)}};
-\node[caja, minimum width=7.2cm] (c2) at ([xshift=11.0cm, yshift=-2.6cm]base)
+\node[caja, minimum width=7.2cm] (c2) at ([xshift=11.0cm, yshift=-4.0cm]base)
   {el mismo\\controlador};
 \node[caja, minimum width=6.6cm, minimum height=2.2cm] (sim) at ([xshift=10.0cm]c1)
   {simulador\\{\fontsize{17}{20}\selectfont con la perturbación}};
@@ -126,18 +127,13 @@
 \draw[fl] (mod.south) -- ++(0,-1.0) -| node[pos=0.25, below, chico] {$\hat I,\hat E$: lazo con el modelo} (c2.south);
 
 % comparación: un panel por lazo, cada uno con la referencia punteada
-\node[panel] (cmpS) at ([xshift=9.6cm]sim.east |- sim) {};
-\node[panel] (cmpM) at ([xshift=9.6cm]mod.east |- mod) {};
-\foreach \p/\col/\fase in {cmpS/gris/0.16, cmpM/azul/0.12} {
-  \begin{scope}[shift={(\p.center)}]
-    \draw[line width=1.6pt, color=black!70, dash pattern=on 1.5pt off 3.5pt, domain=-3.7:3.7, samples=160]
-      plot (\x, {0.95*sin(deg(1.9*\x))*(0.75+0.25*cos(deg(0.8*\x)))});
-    \draw[line width=2.2pt, color=\col, domain=-3.7:3.7, samples=160]
-      plot (\x, {0.92*sin(deg(1.9*\x-\fase))*(0.75+0.25*cos(deg(0.8*\x)))});
-  \end{scope}
-}
-\node[chico, anchor=south west] at (cmpS.north west) {lazo con el simulador};
-\node[chico, anchor=south west, color=azul] at (cmpM.north west) {lazo con el modelo};
+% trazas reales de theta-gamma, de figura_paneles_lazo.py
+\node[draw=gris!60, fill=white, line width=1pt, inner sep=1.5mm] (cmpS) at ([xshift=9.6cm]sim.east |- sim)
+  {\includegraphics[width=12.5cm]{panel_lazo_simulador.pdf}};
+\node[draw=gris!60, fill=white, line width=1pt, inner sep=1.5mm] (cmpM) at ([xshift=9.6cm]mod.east |- mod)
+  {\includegraphics[width=12.5cm]{panel_lazo_modelo.pdf}};
+\node[chico, anchor=south west] at (cmpS.north west) {lazo con el simulador, referencia theta-gamma};
+\node[chico, anchor=south west, color=azul] at (cmpM.north west) {lazo con el backbone expandido};
 \node[rot, color=gris, anchor=south] (tcmp) at ([yshift=1.0cm]cmpS.north) {comparación en lazo cerrado};
 \draw[fl] (sim.east) -- (cmpS.west);
 \draw[fl] (mod.east) -- (cmpM.west);
