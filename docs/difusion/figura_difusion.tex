@@ -34,20 +34,20 @@
   panel/.style={draw=gris!60, fill=white, line width=1pt, minimum width=8.4cm, minimum height=3.6cm}]
 
 % ---------------------------------------------------------------- sistema real
-\node[anchor=west, inner sep=0] (bio) at (-0.4,0) {\includegraphics[width=19cm]{raton.png}};
+\node[anchor=west, inner sep=0] (bio) at (-0.4,0) {\includegraphics[width=16cm]{raton.png}};
 \node[caja, right=9mm of bio] (lfp) {LFP\\$s(t)$};
 \draw[fl] (bio) -- (lfp);
 % la luz entra a la rodaja por la fibra que baja sobre la placa (60 % del ancho del dibujo)
-\coordinate (fibra) at ($(bio.north west)!0.60!(bio.north east) + (0,-0.25)$);
+\coordinate (fibra) at ($(bio.north west)!0.60!(bio.north east) + (0,-0.22)$);
 \node[caja, anchor=south] (luzp) at ([yshift=1.3cm]fibra) {luz\\$P(t),\,Q(t)$};
 \draw[fl] (luzp) -- (fibra);
-\node[rot, color=azul, anchor=south west] (treal) at ([yshift=2mm]bio.north west) {Sistema real};
+\node[rot, color=azul, anchor=north west] (treal) at (luzp.north -| bio.west) {Sistema real};
 
-% ---------------------------------------------------------------- simulador
-\node (p1) at (0,-7.8) {$P,Q$};
-\node[pert, right=9mm of p1, minimum width=8.6cm, minimum height=3.4cm] (act)
+% ---------------------------------------------------------------- simulador, a la derecha
+\node (p1) at ([xshift=5.8cm, yshift=3.2cm]lfp.east) {$P,Q$};
+\node[pert, right=9mm of p1, minimum width=7.6cm, minimum height=3.4cm] (act)
   {actuador\\{\fontsize{17}{20}\selectfont filtro de 1 ms y recorte}\\{\fontsize{17}{20}\selectfont de $P,Q$ filtrados en $\pm 3$}};
-\node[pert, minimum width=7.0cm, minimum height=2.1cm, anchor=north west] (refr)
+\node[pert, minimum width=6.6cm, minimum height=2.1cm, anchor=north west] (refr)
   at ([xshift=1.35cm, yshift=-0.15cm]act.east)
   {refractariedad\\{\fontsize{17}{20}\selectfont factor $(1 - r\,x)$, $r = 0{,}1$}};
 \node[anchor=south, inner sep=1mm] (wct) at ([yshift=1mm]refr.north) {Wilson-Cowan};
@@ -60,15 +60,27 @@
 \draw[fl] (p1) -- (act);
 \draw[fl] (act.east) -- (act.east -| wc1.west);
 \draw[fl] (wc1) -- (y1);
-\node[rot, color=gris, anchor=south west] (tsim) at ([yshift=3mm]act.north -| p1.west) {Simulador};
-\draw[->, line width=1.5pt, dashed, draw=azul]
-  (wc1.north |- bio.south) -- node[right=2mm, pos=0.45, chico, color=azul] {se simula como}
-  ([yshift=1mm]wc1.north);
+\node[rot, color=gris, anchor=south west] (tsim) at (treal.south west -| p1.west) {Simulador};
+\node[chico, anchor=north west, align=left] (nota1) at ([yshift=-5mm]act.south west)
+  {en naranja, lo que el\\white-box no incluye\\(una perturbación por planta)};
+\node[chico, anchor=north west, align=left] (nota2) at ([yshift=-5mm]wc1.south west)
+  {el actuador transforma\\el comando antes de la red;\\la refractariedad depende\\del estado y va dentro\\de la dinámica};
+
+\begin{pgfonlayer}{fondos}
+  \node[fill=fondo, rounded corners=6mm, inner sep=6mm,
+        fit=(treal)(luzp)(bio)(lfp)(bio.west |- nota2.south)] (frReal) {};
+  \node[fill=fondo, rounded corners=6mm, inner sep=6mm,
+        fit=(tsim)(p1)(act)(wc1)(y1)(nota1)(nota2)(luzp.north -| p1.west)] (frSim) {};
+\end{pgfonlayer}
+\coordinate (yse) at ([yshift=-1.2cm]bio.east);
+\draw[->, line width=1.5pt, dashed, draw=azul] (frReal.east |- yse) -- (frSim.west |- yse);
+\node[chico, color=azul, align=center, anchor=south] at ($(frReal.east |- yse)!0.5!(frSim.west |- yse) + (0,1mm)$)
+  {se simula\\como};
 
 % ---------------------------------------------------------------- 1, entrenamiento
-\node (p2) at ([yshift=-7.6cm]p1) {$P,Q$};
-\node[caja, minimum width=8.6cm] (wc2) at (act.center |- p2) {$f_{\mathrm{WC}}(x,u;\hat\beta)$};
-\node[draw=gris, circle, line width=1.3pt, inner sep=2.5mm] (sum) at (wc1.center |- p2) {$+$};
+\node (p2) at ([yshift=-4.6cm]frSim.south -| 0,0) {$P,Q$};
+\node[caja, minimum width=8.6cm, right=9mm of p2] (wc2) {$f_{\mathrm{WC}}(x,u;\hat\beta)$};
+\node[draw=gris, circle, line width=1.3pt, inner sep=2.5mm] (sum) at ([xshift=4.7cm]wc2.east) {$+$};
 \node[caja, right=10mm of sum] (int) {$\displaystyle\int$};
 \node[right=9mm of int] (est) {$(\hat I,\hat E)$};
 \node[caja, draw=verde, fill=verdec, minimum width=5cm] (red)
@@ -87,14 +99,11 @@
   {el backbone expandido\\no usa red, agrega el\\actuador o la refractariedad\\a $f_{\mathrm{WC}}$};
 
 \node[caja, draw=azul, fill=azulc] (loss) at ([xshift=4.4cm]est) {$\mathcal{L}$};
-\node[chico, anchor=west, align=left] (nota) at ([xshift=1.0cm, yshift=0.4cm]loss.east |- y1)
-  {en naranja, lo que el\\white-box no incluye\\(una perturbación por planta)\\[3mm]
-   el actuador transforma el\\comando antes de la red;\\la refractariedad depende\\del estado y va dentro\\de la dinámica};
-\draw[fl] (y1.south) -- ++(0,-1.0) -| node[pos=0.72, right, chico] {datos} (loss.north);
+\draw[fl] (y1.south) |- ([yshift=-0.75cm]frSim.south) -| node[pos=0.75, right, chico] {datos} (loss.north);
 \draw[fl] (est) -- (loss);
 \node[chico, right=3mm of loss, align=left] (lossx) {error en ventanas\\de 5 ms};
 \node[draw=gris!60, fill=white, line width=1pt, rounded corners=3mm, align=left, inner sep=3mm,
-      anchor=north west] (metab) at ([xshift=-1mm, yshift=-0.9cm]lossx.south west)
+      anchor=north west] (metab) at ([xshift=1.6cm, yshift=0.6cm]lossx.north east)
   {{\fontsize{17}{20}\selectfont\bfseries métricas en lazo abierto}\\[1mm]
    {\fontsize{17}{20}\selectfont NRMSE en los escenarios de test}\\
    {\fontsize{17}{20}\selectfont error de los parámetros $\hat\beta$}\\
@@ -111,7 +120,7 @@
   {1 \enspace Entrenamiento del modelo gray-box con los datos del simulador};
 
 % ---------------------------------------------------------------- 2, lazo cerrado
-\coordinate (base) at ([yshift=-11.0cm]fbY -| p1.west);
+\coordinate (base) at ([yshift=-11.0cm]fbY -| p2.west);
 \node[caja, anchor=west, minimum height=2.4cm] (ref) at (base) {referencia\\$r_I(t),\,r_E(t)$};
 \node[caja, minimum width=7.2cm] (c1) at ([xshift=11.0cm, yshift=4.0cm]base)
   {controlador IMC\\{\fontsize{17}{20}\selectfont Martínez et al. (2022)}};
@@ -157,11 +166,11 @@
 \coordinate (f1) at ([yshift=-1.0cm]fbY -| p2.west);
 \coordinate (f3) at ([yshift=1.2cm]sim.north);
 \coordinate (f4) at ([yshift=-1.4cm]mod.south);
+\coordinate (fder) at ([xshift=-6mm]frSim.east |- tlc);  % mismo borde derecho que el simulador
+\coordinate (fder1) at ([xshift=-6mm]frSim.east |- tent);
 \begin{pgfonlayer}{fondos}
-  \node[fill=fondo, rounded corners=6mm, inner sep=6mm, fit=(treal)(luzp)(bio)(lfp)] {};
-  \node[fill=fondo, rounded corners=6mm, inner sep=6mm, fit=(tsim)(p1)(act)(wc1)(y1)(nota)] {};
-  \node[fill=fondo, rounded corners=6mm, inner sep=6mm, fit=(tent)(p2)(red)(leyenda)(loss)(lossx)(metab)(f1)] {};
-  \node[fill=fondo, rounded corners=6mm, inner sep=6mm, fit=(tlc)(ref)(f3)(f4)(tcmp)(cmpS)(cmpM)(dist)(distlab)] {};
+  \node[fill=fondo, rounded corners=6mm, inner sep=6mm, fit=(tent)(p2)(red)(leyenda)(loss)(lossx)(metab)(f1)(fder1)] {};
+  \node[fill=fondo, rounded corners=6mm, inner sep=6mm, fit=(tlc)(ref)(f3)(f4)(tcmp)(cmpS)(cmpM)(dist)(distlab)(fder)] {};
 \end{pgfonlayer}
 \end{tikzpicture}
 \end{document}
