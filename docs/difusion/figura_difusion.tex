@@ -37,6 +37,8 @@
 \node[anchor=west, inner sep=0] (bio) at (-0.4,0) {\includegraphics[width=16cm]{raton.png}};
 \node[caja, right=9mm of bio] (lfp) {LFP\\$s(t)$};
 \draw[fl] (bio) -- (lfp);
+\node[chico, align=left, anchor=north west] (nlfp) at ([yshift=-4mm]lfp.south west)
+  {el LFP $s(t)$ es\\función de $I$ y $E$;\\el simulador da\\$I$ y $E$ directamente};
 % la luz entra a la rodaja por la fibra que baja sobre la placa (60 % del ancho del dibujo)
 \coordinate (fibra) at ($(bio.north west)!0.60!(bio.north east) + (0,-0.22)$);
 \node[caja, anchor=south] (luzp) at ([yshift=1.3cm]fibra) {luz\\$P(t),\,Q(t)$};
@@ -44,7 +46,7 @@
 \node[rot, color=azul, anchor=north west] (treal) at (luzp.north -| bio.west) {Sistema real};
 
 % ---------------------------------------------------------------- simulador, a la derecha
-\node (p1) at ([xshift=5.8cm, yshift=3.2cm]lfp.east) {$P,Q$};
+\node (p1) at ([xshift=4.6cm, yshift=3.2cm]nlfp.east |- lfp.east) {$P,Q$};
 \node[pert, right=9mm of p1, minimum width=7.6cm, minimum height=3.4cm] (act)
   {actuador\\{\fontsize{17}{20}\selectfont filtro de 1 ms y recorte}\\{\fontsize{17}{20}\selectfont de $P,Q$ filtrados en $\pm 3$}};
 \node[pert, minimum width=6.6cm, minimum height=2.1cm, anchor=north west] (refr)
@@ -68,7 +70,7 @@
 
 \begin{pgfonlayer}{fondos}
   \node[fill=fondo, rounded corners=6mm, inner sep=6mm,
-        fit=(treal)(luzp)(bio)(lfp)(bio.west |- nota2.south)] (frReal) {};
+        fit=(treal)(luzp)(bio)(lfp)(nlfp)(bio.west |- nota2.south)] (frReal) {};
   \node[fill=fondo, rounded corners=6mm, inner sep=6mm,
         fit=(tsim)(p1)(act)(wc1)(y1)(nota1)(nota2)(luzp.north -| p1.west)] (frSim) {};
 \end{pgfonlayer}
@@ -98,12 +100,37 @@
 \node[chico, anchor=west, align=left] (notabe) at ([xshift=6mm]sum.center |- red)
   {el backbone expandido\\no usa red, agrega el\\actuador o la refractariedad\\a $f_{\mathrm{WC}}$};
 
+\node[rot, color=azul, anchor=south west] (tent) at ([yshift=1.3cm]p2.west |- wc2.north)
+  {1 \enspace Entrenamiento del modelo gray-box con los datos del simulador};
 \node[caja, draw=azul, fill=azulc] (loss) at ([xshift=4.4cm]est) {$\mathcal{L}$};
-\draw[fl] (y1.south) |- ([yshift=-0.75cm]frSim.south) -| node[pos=0.75, right, chico] {datos} (loss.north);
 \draw[fl] (est) -- (loss);
-\node[chico, right=3mm of loss, align=left] (lossx) {error en ventanas\\de 5 ms};
+\node[chico, anchor=south, align=center] (lossx) at ([yshift=1mm]$(est.east)!0.5!(loss.west)$) {error en ventanas\\de 5 ms};
+
+% los datos que genera el simulador: un escenario real y dos tarjetas
+% detrás que representan el resto
 \node[draw=gris!60, fill=white, line width=1pt, rounded corners=3mm, align=left, inner sep=3mm,
-      anchor=north west] (metab) at ([xshift=1.6cm, yshift=0.6cm]lossx.north east)
+      anchor=north east] (datos) at ([xshift=-6mm, yshift=-0.6cm]frSim.east |- tent.north)
+  {\begin{minipage}[c]{8.2cm}\fontsize{17}{21}\selectfont\raggedright
+     {\bfseries datos del simulador}\\[1mm]
+     110 escenarios de 2 s,\\
+     seis familias de estímulos,\\
+     amplitudes de 1 a 12\\[1mm]
+     cada uno: $P(t), Q(t)$\\
+     y la respuesta $I(t), E(t)$\\
+     con ruido\\[1mm]
+     {\color{gris}derecha: tramo de un APRBS}
+   \end{minipage}\hspace{1mm}%
+   \begin{minipage}[c]{9.5cm}\includegraphics[width=9.5cm]{panel_datos.pdf}\end{minipage}};
+\begin{scope}[on background layer]
+  \foreach \d in {8,4} {
+    \draw[draw=gris!60, fill=white, line width=1pt, rounded corners=3mm]
+      ([shift={(-\d mm, \d mm)}]datos.south west) rectangle ([shift={(-\d mm, \d mm)}]datos.north east);
+  }
+\end{scope}
+\draw[fl] (y1.south) -- ([yshift=8mm]y1.south |- datos.north);
+\draw[fl] (datos.west |- loss) -- (loss.east);
+\node[draw=gris!60, fill=white, line width=1pt, rounded corners=3mm, align=left, inner sep=3mm,
+      anchor=north east] (metab) at ([yshift=-6mm]datos.south east)
   {{\fontsize{17}{20}\selectfont\bfseries métricas en lazo abierto}\\[1mm]
    {\fontsize{17}{20}\selectfont NRMSE en los escenarios de test}\\
    {\fontsize{17}{20}\selectfont error de los parámetros $\hat\beta$}\\
@@ -116,11 +143,8 @@
 \draw[fb] (fbY -| wcin) -- (wcin);
 \node[chico, color=azul, anchor=north] at ([yshift=-0.1cm]fbY -| sum) {actualiza $\hat\beta$ y $\phi$};
 
-\node[rot, color=azul, anchor=south west] (tent) at ([yshift=1.3cm]p2.west |- wc2.north)
-  {1 \enspace Entrenamiento del modelo gray-box con los datos del simulador};
-
 % ---------------------------------------------------------------- 2, lazo cerrado
-\coordinate (base) at ([yshift=-11.0cm]fbY -| p2.west);
+\coordinate (base) at ([yshift=-12.6cm]fbY -| p2.west);
 \node[caja, anchor=west, minimum height=2.4cm] (ref) at (base) {referencia\\$r_I(t),\,r_E(t)$};
 \node[caja, minimum width=7.2cm] (c1) at ([xshift=11.0cm, yshift=4.0cm]base)
   {controlador IMC\\{\fontsize{17}{20}\selectfont Martínez et al. (2022)}};
@@ -169,7 +193,7 @@
 \coordinate (fder) at ([xshift=-6mm]frSim.east |- tlc);  % mismo borde derecho que el simulador
 \coordinate (fder1) at ([xshift=-6mm]frSim.east |- tent);
 \begin{pgfonlayer}{fondos}
-  \node[fill=fondo, rounded corners=6mm, inner sep=6mm, fit=(tent)(p2)(red)(leyenda)(loss)(lossx)(metab)(f1)(fder1)] {};
+  \node[fill=fondo, rounded corners=6mm, inner sep=6mm, fit=(tent)(p2)(red)(leyenda)(loss)(lossx)(datos)(metab)(f1)(fder1)] {};
   \node[fill=fondo, rounded corners=6mm, inner sep=6mm, fit=(tlc)(ref)(f3)(f4)(tcmp)(cmpS)(cmpM)(dist)(distlab)(fder)] {};
 \end{pgfonlayer}
 \end{tikzpicture}
