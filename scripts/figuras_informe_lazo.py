@@ -3,7 +3,7 @@
 #    respuesta llena, un lazo por panel, el simulador en su propia fila;
 #    principio (0-350 ms) y tramo del medio (1150-1500 ms).
 #  - RMSE de seguimiento contra distancia al lazo con el simulador (rmse_vs_distancia).
-#  - recorte en ±3 sin la curva de la tanh ni la franja del rango preliminar (saturacion).
+#  - saturación dura en ±3 sin la curva de la tanh ni la franja del rango preliminar (saturacion).
 # Salen a results/figures/informe/; al informe se copian a mano.
 import inspect
 import json
@@ -130,7 +130,7 @@ def saturacion():
         assert src.count(q) == 1, q
         src = src.replace(q, "")
     src = src.replace(" (ahora)", "")
-    src = src.replace('label="sin saturación"', 'label="sin recorte"')
+    src = src.replace('label="recorte en ±3"', 'label="saturación dura en ±3"')
     exec(src, f.__dict__)
     f.fig_saturacion()
 

@@ -48,7 +48,7 @@
 % ---------------------------------------------------------------- simulador, a la derecha
 \node (p1) at ([xshift=4.6cm, yshift=3.2cm]nlfp.east |- lfp.east) {$P,Q$};
 \node[pert, right=9mm of p1, minimum width=7.6cm, minimum height=3.4cm] (act)
-  {actuador\\{\fontsize{17}{20}\selectfont filtro de 1 ms y recorte}\\{\fontsize{17}{20}\selectfont de $P,Q$ filtrados en $\pm 3$}};
+  {actuador\\{\fontsize{17}{20}\selectfont filtro de 1 ms}\\{\fontsize{17}{20}\selectfont y saturación dura en $\pm 3$}};
 \node[pert, minimum width=6.6cm, minimum height=2.1cm, anchor=north west] (refr)
   at ([xshift=1.35cm, yshift=-0.15cm]act.east)
   {refractariedad\\{\fontsize{17}{20}\selectfont factor $(1 - r\,x)$, $r = 0{,}1$}};
@@ -96,7 +96,7 @@
 \node[chico, anchor=north west, align=left] (leyenda) at ([xshift=4mm, yshift=-4mm]p2.south |- red.west)
   {$\hat\beta$: parámetros de $f_{\mathrm{WC}}$\\
    $\phi$: pesos de la red\\
-   $\xi$: estado actual, historia del\\comando o filtro entrenable};
+   $\xi$: estado actual, historia del\\comando o banco de filtros FIR};
 \node[chico, anchor=west, align=left] (notabe) at ([xshift=6mm]sum.center |- red)
   {el backbone expandido\\no usa red, agrega el\\actuador o la refractariedad\\a $f_{\mathrm{WC}}$};
 
