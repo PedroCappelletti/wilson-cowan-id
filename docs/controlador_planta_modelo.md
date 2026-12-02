@@ -54,7 +54,7 @@ La diferencia es proporcional a $\Delta t$, que es lo que da mantener el comando
 
 ## 3. Conexión con los modelos
 
-El controlador es el mismo en todas las simulaciones. Cambia lo que se le conecta: la planta, que es el simulador perturbado, o en su lugar un modelo identificado a partir de los datos de ese simulador.
+El controlador es el mismo en todas las simulaciones. Cambia lo que se le conecta: la planta, que es el simulador perturbado, o en su lugar un modelo identificado a partir de los datos de ese simulador. Todas las correcciones con red son agnósticas a la física (puramente basadas en datos) y se distinguen por su memoria del comando. La corrección sin memoria recibe solo el estado, y la historia con comando actual recibe además los últimos 5 ms del comando.
 
 ```{=latex}
 \begin{center}
@@ -81,23 +81,23 @@ Pasos, como en `scripts/control_paper_planta_modelo.py`:
 
 1. `cargar(ruta)` (`scripts/esc_eval.py`) reconstruye el modelo desde su checkpoint.
 2. `planta_de(modelo)` lo prepara para conectarlo al controlador en lugar de la planta. El campo $\hat f(I, E, P, Q)$ se reescribe en numpy con los pesos del checkpoint: con PyTorch, una simulación de 2 s son 1,6 millones de evaluaciones y tarda más de diez minutos. En 200 puntos al azar, la diferencia con el `forward` de PyTorch es menor que $2{,}2 \times 10^{-7}$ relativo, en los 36 modelos. Según el modelo:
-    - **white-box, agnóstica y backbone expandido refractario.** El campo, sin estados internos.
+    - **white-box, corrección sin memoria y backbone expandido refractario.** El campo, sin estados internos.
     - **historia con comando actual.** El modelo guarda el comando que recibe en cada paso y le pasa a la red $P$ y $Q$ en $t, t - 0{,}5, \dots, t - 4{,}5$ ms (10 valores, al paso de los datos de entrenamiento). Antes de $t = 0$ el comando vale 0.
-    - **backbone expandido con actuador.** Dos estados internos, $\hat P$ y $\hat Q$, con $\dot{\hat P} = (P - \hat P)/\hat\tau$, y el campo recibe $\hat P$ recortado en $\pm 1/\hat\alpha$; lo mismo para $Q$. Arrancan en 0.
+    - **backbone expandido con actuador.** Dos estados internos, $\hat P$ y $\hat Q$, con $\dot{\hat P} = (P - \hat P)/\hat\tau$, y el campo recibe $\hat P$ tras una saturación dura (recorte) en $\pm 1/\hat\alpha$; lo mismo para $Q$. Arrancan en 0.
 3. `IMCController(fixed_de(β del .m), w del .m)` construye el controlador.
 4. `simulate_closed_loop_ext(planta, controlador, referencias, dt=0.005, dt_ctrl=0.005)` corre el lazo. Para el simulador, la planta es `make_perturbed_plant(β del .m, perturbación)`.
 
 ## 4. Casos, referencias y métrica
 
-**Simulador.** Wilson-Cowan con los parámetros del `.m`: sin perturbación; con refractariedad, la sigmoidea multiplicada por $(1 - r x)$, $r = 0{,}1$; con actuador, filtro de primer orden de 1 ms seguido de un recorte en ±3.
+**Simulador.** Wilson-Cowan con los parámetros del `.m`: sin perturbación; con refractariedad, la sigmoidea multiplicada por $(1 - r x)$, $r = 0{,}1$; con actuador, filtro de primer orden de 1 ms seguido de una saturación dura en ±3.
 
 **Modelos.** Tanda `e25`, identificados con datos de 2 s a 2 kHz del simulador con cada perturbación, con comandos bipolares de amplitud 1 a 12 (descripción en `arquitectura_modelos.pdf`). σ = 0,01 y 0,05 (equivalentes a 20 kHz; por muestra, 0,0032 y 0,016), semillas 0, 1 y 2:
 
 | fila | refractariedad | actuador |
 |---|---|---|
 | white-box | `e1wb` | `e2wb` |
-| agnóstica / historia | agnóstica con warm start, ventana de 5 ms | historia con comando actual, con warm start |
-| backbone expandido | factor $(1 - r x)$ y saturación, con warm start | copia del filtro y recorte, con warm start |
+| corrección sin memoria / historia | corrección sin memoria con warm start, ventana de 5 ms | historia con comando actual, con warm start |
+| backbone expandido | factor $(1 - r x)$ y saturación suave, con warm start | copia del filtro y saturación dura, con warm start |
 
 Son los mismos modelos de la sección de lazo cerrado del informe (`scripts/control_amplitud.py`, `results/control_amplitud.json`).
 
@@ -131,7 +131,7 @@ Simulador sin perturbación: RMSE 0,0382 en la theta-gamma (E 0,0426, I 0,0331) 
 | simulador | | 0,0386 | |
 | white-box | 0,01 | 0,0391 ± 0,0000 | 0,0068 ± 0,0000 |
 |  | 0,05 | 0,0390 ± 0,0000 | 0,0068 ± 0,0000 |
-| agnóstica | 0,01 | 0,0388 ± 0,0000 | 0,0007 ± 0,0000 |
+| corrección sin memoria | 0,01 | 0,0388 ± 0,0000 | 0,0007 ± 0,0000 |
 |  | 0,05 | 0,0387 ± 0,0000 | 0,0007 ± 0,0000 |
 | backbone expandido | 0,01 | 0,0385 ± 0,0000 | 0,0002 ± 0,0000 |
 |  | 0,05 | 0,0385 ± 0,0000 | 0,0003 ± 0,0000 |
@@ -143,12 +143,12 @@ Simulador sin perturbación: RMSE 0,0382 en la theta-gamma (E 0,0426, I 0,0331) 
 | simulador | | 0,0339 | |
 | white-box | 0,01 | 0,0348 ± 0,0000 | 0,0026 ± 0,0000 |
 |  | 0,05 | 0,0347 ± 0,0000 | 0,0027 ± 0,0000 |
-| agnóstica | 0,01 | 0,0344 ± 0,0000 | 0,0011 ± 0,0000 |
+| corrección sin memoria | 0,01 | 0,0344 ± 0,0000 | 0,0011 ± 0,0000 |
 |  | 0,05 | 0,0342 ± 0,0001 | 0,0008 ± 0,0001 |
 | backbone expandido | 0,01 | 0,0337 ± 0,0000 | 0,0002 ± 0,0000 |
 |  | 0,05 | 0,0337 ± 0,0000 | 0,0003 ± 0,0000 |
 
-**Actuador con recorte, theta-gamma**
+**Actuador, theta-gamma**
 
 | conectado al controlador | σ | RMSE de seguimiento | distancia al lazo con el simulador |
 |---|---|---|---|
@@ -160,7 +160,7 @@ Simulador sin perturbación: RMSE 0,0382 en la theta-gamma (E 0,0426, I 0,0331) 
 | backbone expandido | 0,01 | 0,0574 ± 0,0000 | 0,0123 ± 0,0001 |
 |  | 0,05 | 0,0572 ± 0,0001 | 0,0131 ± 0,0003 |
 
-**Actuador con recorte, gamma continua**
+**Actuador, gamma continua**
 
 | conectado al controlador | σ | RMSE de seguimiento | distancia al lazo con el simulador |
 |---|---|---|---|
@@ -178,16 +178,16 @@ Simulador sin perturbación: RMSE 0,0382 en la theta-gamma (E 0,0426, I 0,0331) 
 |---|---|---|---|---|---|
 | refractariedad | simulador | −9,5 a 1,5 | −12,4 a 0,6 | 0,9 a 1,5 | −13,2 a 0,8 |
 |  | white-box | −9,2 a 1,5 | −12,4 a 0,8 | 0,8 a 1,6 | −13,1 a 0,9 |
-|  | agnóstica | −9,5 a 1,4 | −12,4 a 0,6 | 0,9 a 1,5 | −13,3 a 0,8 |
+|  | corrección sin memoria | −9,5 a 1,4 | −12,4 a 0,6 | 0,9 a 1,5 | −13,3 a 0,8 |
 |  | backbone expandido | −9,5 a 1,5 | −12,4 a 0,6 | 0,9 a 1,5 | −13,2 a 0,8 |
-| actuador con recorte | simulador | −9,5 a 5,2 | −12,7 a 2,7 | −11,7 a 11,0 | −13,7 a 11,3 |
+| actuador | simulador | −9,5 a 5,2 | −12,7 a 2,7 | −11,7 a 11,0 | −13,7 a 11,3 |
 |  | white-box | −9,4 a 3,1 | −12,6 a 1,7 | −2,0 a 9,0 | −13,6 a 2,4 |
 |  | historia con comando actual | −10,1 a 5,0 | −12,7 a 3,9 | −10,2 a 9,7 | −14,0 a 11,8 |
 |  | backbone expandido | −9,5 a 5,1 | −12,7 a 2,7 | −11,8 a 10,9 | −13,7 a 11,3 |
 
 ![](../results/figures/control/planta_modelo_amplitud_simulador.png){width=85%}
 
-*Figura 1.* Actividad excitatoria $E$ (azul) y referencia $r_E$ (negro, discontinua) en el lazo con el simulador, theta-gamma de 2 s. Izquierda, de 0 a 350 ms; derecha, de 1150 a 1500 ms. Controlador IMC con los parámetros del `.m`, sin cota ni anti-windup. Fila 1: simulador con actuador (filtro de 1 ms y recorte en ±3). Fila 2: simulador con refractariedad ($r = 0{,}1$).
+*Figura 1.* Actividad excitatoria $E$ (azul) y referencia $r_E$ (negro, discontinua) en el lazo con el simulador, theta-gamma de 2 s. Izquierda, de 0 a 350 ms; derecha, de 1150 a 1500 ms. Controlador IMC con los parámetros del `.m`, sin cota ni anti-windup. Fila 1: simulador con actuador (filtro de 1 ms y saturación dura en ±3). Fila 2: simulador con refractariedad ($r = 0{,}1$).
 
 ![](../results/figures/control/planta_modelo_amplitud_actuador.png){width=85%}
 
@@ -195,4 +195,4 @@ Simulador sin perturbación: RMSE 0,0382 en la theta-gamma (E 0,0426, I 0,0331) 
 
 ![](../results/figures/control/planta_modelo_amplitud_refractariedad.png){width=85%}
 
-*Figura 3.* Igual que la figura 2, para el simulador con refractariedad. Filas: modelos white-box, agnóstica y backbone expandido.
+*Figura 3.* Igual que la figura 2, para el simulador con refractariedad. Filas: modelos white-box, con corrección sin memoria y backbone expandido.

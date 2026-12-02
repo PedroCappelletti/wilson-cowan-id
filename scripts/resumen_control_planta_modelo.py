@@ -27,7 +27,7 @@ OUT = RAIZ / "results" / "figures" / "control"
 PLANTAS = ("white-box", "con red", "forma exacta")
 # Las claves son los nombres internos de los JSON; lo que se muestra sigue la
 # nomenclatura del informe.
-NOMBRE = {"refrac": {"con red": "agnóstica", "forma exacta": "backbone expandido", "white-box": "white-box"},
+NOMBRE = {"refrac": {"con red": "corrección sin memoria", "forma exacta": "backbone expandido", "white-box": "white-box"},
           "act": {"con red": "historia con comando actual", "forma exacta": "backbone expandido",
                   "white-box": "white-box"}}
 
@@ -104,7 +104,7 @@ def figura(trazas, nombre, casos, ventana):
 # --amplitud: modelos e25 (amplitud grande) y actuador con recorte en ±3, desde
 # control_amplitud.json. Ese JSON guarda el percentil 5 y 95 del comando en lugar
 # del mínimo y el máximo, y la distancia al lazo con el simulador.
-NOMBRE_AMP = {"refrac": [("white-box", "white-box"), ("agnóstica", "agnóstica"),
+NOMBRE_AMP = {"refrac": [("white-box", "white-box"), ("agnóstica", "corrección sin memoria"),
                          ("forma exacta", "backbone expandido")],
               "actc": [("white-box", "white-box"), ("historia con comando actual", "historia con comando actual"),
                        ("estado de filtro", "backbone expandido")]}
@@ -121,7 +121,7 @@ def tabla_amplitud(filas):
         return f"{coma(v.mean())} ± {coma(v.std())}"
 
     md = []
-    for pert, npert in (("refrac", "Refractariedad"), ("actc", "Actuador con recorte")):
+    for pert, npert in (("refrac", "Refractariedad"), ("actc", "Actuador")):
         for ref, nref in (("theta2s", "theta-gamma"), ("gamma50", "gamma continua")):
             md += [f"**{npert}, {nref}**", "",
                    "| conectado al controlador | σ | RMSE de seguimiento | distancia al lazo con el simulador |",
@@ -142,7 +142,7 @@ def tabla_amplitud(filas):
         hi = max(r[k][1] for r in rs)
         return f"{lo:.1f} a {hi:.1f}".replace(".", ",").replace("-", "−")
 
-    for pert, npert in (("refrac", "refractariedad"), ("actc", "actuador con recorte")):
+    for pert, npert in (("refrac", "refractariedad"), ("actc", "actuador")):
         for i, (clave, nom) in enumerate([("simulador", "simulador")] + NOMBRE_AMP[pert]):
             a = [r for (ref, p, q, _), rs in g.items() if ref == "theta2s" and p == pert and q == clave for r in rs]
             b = [r for (ref, p, q, _), rs in g.items() if ref == "gamma50" and p == pert and q == clave for r in rs]
@@ -186,7 +186,7 @@ def main_amplitud():
                                                                          encoding="utf-8")
     tr = dict(np.load(RAIZ / "results" / "control_planta_modelo_amplitud_trazas.npz"))
     figura_dos_tramos(tr, "planta_modelo_amplitud_simulador", [
-        ("theta2s|actc|simulador", "Simulador con actuador (filtro de 1 ms y recorte en ±3)"),
+        ("theta2s|actc|simulador", "Simulador con actuador (filtro de 1 ms y saturación dura en ±3)"),
         ("theta2s|refrac|simulador", "Simulador con refractariedad")])
     figura_dos_tramos(tr, "planta_modelo_amplitud_actuador", [
         ("theta2s|actc|white-box", "Modelo white-box"),
@@ -194,7 +194,7 @@ def main_amplitud():
         ("theta2s|actc|forma exacta", "Modelo backbone expandido")])
     figura_dos_tramos(tr, "planta_modelo_amplitud_refractariedad", [
         ("theta2s|refrac|white-box", "Modelo white-box"),
-        ("theta2s|refrac|con red", "Modelo agnóstica"),
+        ("theta2s|refrac|con red", "Modelo con corrección sin memoria"),
         ("theta2s|refrac|forma exacta", "Modelo backbone expandido")])
     print("escrito: results/control_planta_modelo_amplitud.md y figuras planta_modelo_amplitud_*")
 
@@ -209,7 +209,8 @@ def main():
                                   ("refrac", "planta_modelo_refractariedad", (600, 900))):
         npert = "actuador" if pert == "act" else "refractariedad"
         casos = [(f"{pert}|simulador", f"Simulador con {npert}")]
-        casos += [(f"{pert}|{pl}", f"Modelo {NOMBRE[pert][pl]}") for pl in PLANTAS]
+        casos += [(f"{pert}|{pl}", ("Modelo con " if (pert, pl) == ("refrac", "con red") else "Modelo ")
+                   + NOMBRE[pert][pl]) for pl in PLANTAS]
         figura(tr, nombre, casos, ventana)
     print("escrito: results/control_planta_modelo.md y figuras planta_modelo_*")
 

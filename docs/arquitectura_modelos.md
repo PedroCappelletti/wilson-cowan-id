@@ -16,7 +16,7 @@ Los modelos se ajustan sobre trayectorias simuladas. El estado observado es $x =
 Cada escenario dura 2 s, muestreado con $\Delta t = 0{,}5$ ms (4001 muestras), con el estímulo encendido entre 100 y 1900 ms. Las plantas son Wilson-Cowan con los parámetros verdaderos más un mecanismo que el modelo no tiene:
 
 - **Refractariedad:** la sigmoidea se multiplica por $(1 - r\,x)$, con $r = 0{,}10$.
-- **Actuador:** a las poblaciones no llega $P$ sino $P_{ef} = \min\big(3, \max(-3, P_{lag})\big)$, con $\dot P_{lag} = (P - P_{lag})/\tau$ y $\tau = 1$ ms, y lo mismo para $Q$. El recorte es simétrico porque el comando del controlador del paper es libre de signo.
+- **Actuador:** a las poblaciones no llega $P$ sino $P_{ef} = \min\big(3, \max(-3, P_{lag})\big)$, con $\dot P_{lag} = (P - P_{lag})/\tau$ y $\tau = 1$ ms, y lo mismo para $Q$. Esta saturación dura (recorte) es simétrica porque el comando del controlador del paper es libre de signo.
 
 El comando se mantiene constante entre muestras, tanto en la planta como en el modelo. La planta se integra con RK4 a 0,05 ms, con 10 subpasos por muestra (`scripts/gen_uncertain_dataset.py`, `generar_con`). A $I$ y $E$ se les suma ruido blanco gaussiano independiente, con σ por muestra de 0,0032 y 0,016. En el resto del documento esos niveles se nombran σ = 0,01 y σ = 0,05, su equivalente a 20 kHz: el σ se escala por $\sqrt{2/20}$ para que la densidad espectral del ruido sea la misma que con muestreo de 20 kHz (`scripts/esc_gen_ruido.py`, opción `--ref-fs`).
 
@@ -70,7 +70,7 @@ Las variantes con historia reciben en cada paso un vector con el comando actual 
 
 ## 4. Correcciones con red neuronal
 
-En las tres variantes, $\mathcal{N}_\phi$ es un perceptrón de dos capas ocultas de 32 unidades con tangente hiperbólica:
+Todas las correcciones con red son agnósticas a la física (puramente basadas en datos) y se distinguen por su memoria del comando. En las tres variantes, $\mathcal{N}_\phi$ es un perceptrón de dos capas ocultas de 32 unidades con tangente hiperbólica:
 
 $$
 \mathcal{N}_\phi(\xi) = W_3\,\tanh\!\big(W_2 \tanh(W_1 \xi + b_1) + b_2\big) + b_3,\qquad W_3 \in \mathbb{R}^{2\times 32} \tag{4}
@@ -78,11 +78,11 @@ $$
 
 Los sesgos y $W_3$ arrancan en cero, así que al inicio del entrenamiento $\mathcal{N}_\phi = 0$ y el modelo coincide con el backbone. Las variantes cambian solo $\xi$. Se elige con el argumento `correction_inputs` de `GrayBoxWC`; la red está en `GrayBoxWC.g` y se evalúa con `GrayBoxWC.g_out`.
 
-### 4.1 Agnóstica: $\xi = (I, E)$
+### 4.1 Corrección sin memoria: $\xi = (I, E)$
 
 $\xi \in \mathbb{R}^2$ (variante `B`, `correction_inputs="x"`). La corrección depende solo del estado actual: no ve el comando ni el pasado. Tiene 1218 pesos, más los 10 de β.
 
-Como $\mathcal{N}_\phi$ no depende de $u$, (2) sigue siendo afín en $u$ dentro de cada sigmoidea, y el despeje cerrado del controlador sigue valiendo: alcanza con restar $\tau\,\mathcal{N}_\phi(x)$ del objetivo antes de invertir la sigmoidea.
+Como $\mathcal{N}_\phi$ no depende de $u$, (2) sigue siendo afín en $u$ dentro de cada sigmoidea, y la inversión del modelo en forma cerrada que hace el controlador sigue valiendo: alcanza con restar $\tau\,\mathcal{N}_\phi(x)$ del objetivo antes de invertir la sigmoidea.
 
 ### 4.2 Historia del comando: $\xi = (I, E, P_k, \dots, P_{k-K+1}, Q_k, \dots, Q_{k-K+1})$
 
@@ -94,7 +94,7 @@ La historia se arma con `apilar_historia` (`src/neural_ode/graybox_train.py`), c
 
 El comando actual $u_k$ entra dos veces: en el argumento de la sigmoidea, por (1), y en la red, por (4). El modelo deja de ser afín en $u_k$.
 
-### 4.3 Filtro entrenable: $\xi = (I, E, z)$, con $z = A\,h_k$
+### 4.3 Banco de filtros FIR: $\xi = (I, E, z)$, con $z = A\,h_k$
 
 $h_k = (P_k, \dots, P_{k-K+1}, Q_k, \dots, Q_{k-K+1}) \in \mathbb{R}^{2K}$ es la misma historia de 4.2. Una capa lineal sin sesgo la resume en $n$ canales:
 
@@ -123,7 +123,7 @@ con $r_j \in [0, 2]$ y $\alpha \in [10^{-3}, 10]$ acotados por recorte, sin soft
 
 En la planta con refractariedad, el modelo con σ = 0,01 identificó $r_E = r_I = 0{,}102$ (verdadero 0,10) y $\alpha$ en la cota inferior, que es lo correcto, porque esa planta no satura. El error medio de $\hat\beta$ es de 0,24 % con σ = 0,01 y de 0,49 % con σ = 0,05 (media de tres semillas).
 
-El despeje sigue siendo cerrado: se divide el objetivo por $(1 - r_j x_j)$ y se invierte la saturación con artanh. Ya está implementado en `IMCController` (argumento `structured`).
+La inversión del modelo sigue siendo en forma cerrada: se divide el objetivo por $(1 - r_j x_j)$ y se invierte la saturación con artanh. Ya está implementado en `IMCController` (argumento `structured`).
 
 ### 5.2 Backbone expandido con actuador
 
@@ -136,7 +136,7 @@ y = (I, E, \hat P, \hat Q)^\top,\qquad
 \dot x = f_{WC}\big(x,\ s(\hat P),\ s(\hat Q);\ \beta\big),\quad s(v) = \min\!\big(\tfrac{1}{\alpha}, \max(-\tfrac{1}{\alpha}, v)\big) \tag{7}
 $$
 
-Son 12 parámetros: β, $\hat\tau = \mathrm{softplus}(\tilde\tau) + \tau_{min}$ y $\alpha$, cuya inversa $1/\alpha$ es el nivel del recorte. Con `recorte=False`, $s(v) = \tanh(\alpha v)/\alpha$, la forma de la saturación $3\tanh(u/3)$ de la línea anterior. El piso es $\tau_{min} = \max(0{,}15;\ 0{,}6\,\Delta t) = 0{,}3$ ms, porque con $\Delta t = 0{,}5$ ms y $\hat\tau < 0{,}18$ ms el RK4 se vuelve inestable.
+Son 12 parámetros: β, $\hat\tau = \mathrm{softplus}(\tilde\tau) + \tau_{min}$ y $\alpha$, cuya inversa $1/\alpha$ es el nivel de saturación. Con `recorte=False`, $s(v) = \tanh(\alpha v)/\alpha$, la forma de la saturación suave (tanh) $3\tanh(u/3)$ de la línea anterior. El piso es $\tau_{min} = \max(0{,}15;\ 0{,}6\,\Delta t) = 0{,}3$ ms, porque con $\Delta t = 0{,}5$ ms y $\hat\tau < 0{,}18$ ms el RK4 se vuelve inestable.
 
 $\hat P$ no se observa. Al inicio de cada ventana de entrenamiento se calcula exacto recorriendo el filtro sobre todo el comando, con la solución del retenedor de orden cero:
 
@@ -146,9 +146,9 @@ $$
 
 Código: `LagGrayBox.filtered_inputs`. Sin esto, arrancar cada ventana con $\hat P = P$ metía un transitorio falso que sesgaba $\hat\tau$ a la mitad.
 
-En la planta con actuador, el modelo con warm start, que es el que se usa en el control, identificó $\hat\tau$ entre 0,993 y 0,999 ms (verdadero 1,0 ms) y el nivel del recorte $1/\hat\alpha$ entre 2,99 y 3,00 (verdadero 3), en las tres semillas y los dos niveles de ruido. El error medio de $\hat\beta$ es de 0,10 % con σ = 0,01 y de 0,72 % con σ = 0,05. El nivel se identifica porque los comandos de entrenamiento pasan de ±3 y el recorte actúa sobre los datos. Con estímulos en $[0, 2]$ el recorte no actuaba, $\alpha$ no recibía gradiente y el nivel quedaba en su valor inicial, 10.
+En la planta con actuador, el modelo con warm start, que es el que se usa en el control, identificó $\hat\tau$ entre 0,993 y 0,999 ms (verdadero 1,0 ms) y el nivel de saturación $1/\hat\alpha$ entre 2,99 y 3,00 (verdadero 3), en las tres semillas y los dos niveles de ruido. El error medio de $\hat\beta$ es de 0,10 % con σ = 0,01 y de 0,72 % con σ = 0,05. El nivel se identifica porque los comandos de entrenamiento pasan de ±3 y la saturación dura actúa sobre los datos. Con estímulos en $[0, 2]$ la saturación dura no actuaba, $\alpha$ no recibía gradiente y el nivel quedaba en su valor inicial, 10.
 
-Para el control, $u$ llega a $x$ solo a través de $\hat u$: el grado relativo de $P$ a $E$ es 2, y el despeje cerrado del paper deja de valer. Con ese controlador, de este modelo se usa solo β.
+Para el control, $u$ llega a $x$ solo a través de $\hat u$: el grado relativo de $P$ a $E$ es 2, y la inversión del modelo en forma cerrada del paper deja de valer. Con ese controlador, de este modelo se usa solo β.
 
 ### 5.3 Latent ODE
 
@@ -167,7 +167,7 @@ Funciones: `fit` y `TrainConfig` en `src/neural_ode/graybox_train.py`; `fit_aug`
 
 ## 7. Cuadro comparativo
 
-| | white-box | agnóstica | historia | filtro entrenable | backbone expandido refractario | backbone expandido con actuador |
+| | white-box | corrección sin memoria | historia | banco de filtros FIR | backbone expandido refractario | backbone expandido con actuador |
 |----------------|---------|---------|-----------|-----------|-----------|-----------|
 | variante en el código | `whitebox` | `B` | `H` | `K` | `S` | `lag` |
 | estado | $(I, E)$ | $(I, E)$ | $(I, E)$ | $(I, E)$ | $(I, E)$ | $(I, E, \hat P, \hat Q)$ |
@@ -176,7 +176,7 @@ Funciones: `fit` y `TrainConfig` en `src/neural_ode/graybox_train.py`; `fit_aug`
 | memoria del comando | no | no | $K$ muestras | $K$ muestras | no | un polo, $\hat\tau$ |
 | afín en $u_k$ dentro de la sigmoidea | sí | sí | no | no | sí, tras invertir la saturación | no; grado relativo 2 |
 | parámetros | 10 | 1228 | 1868 ($K$ = 10) | 2124 ($n$ = 8) | 13 | 12 |
-| despeje cerrado (ec. 6 del paper) | sí | sí, restando $\mathcal{N}_\phi$ | no | no | sí | no |
+| inversión del modelo en forma cerrada (ec. 6 del paper) | sí | sí, restando $\mathcal{N}_\phi$ | no | no | sí | no |
 | qué necesita guardar el controlador | nada | nada | los $K - 1$ comandos anteriores | los $K - 1$ comandos anteriores | nada | $\hat P, \hat Q$ |
 
 ## 8. Consecuencias para el diseño del controlador
@@ -185,26 +185,26 @@ Funciones: `fit` y `TrainConfig` en `src/neural_ode/graybox_train.py`; `fit_aug`
 
 **Evaluación del modelo dentro del controlador.** Todos los modelos son módulos de PyTorch con firma `modelo(x, P, Q) → ẋ` (en el backbone expandido con actuador, `x` incluye $\hat P$ y $\hat Q$), así que $\partial \dot x / \partial u_k$ se obtiene por diferenciación automática. Un checkpoint se carga con `cargar(ruta)`, en `scripts/esc_eval.py`, que reconstruye la variante a partir de los flags guardados y devuelve el modelo y el checkpoint.
 
-**Invertibilidad.** El controlador del paper fija un $\dot x$ objetivo y despeja el comando que lo produce. En el backbone, $u_k$ entra sumado al argumento de una sigmoidea monótona, y el despeje es cerrado (ec. 6 del paper). En la agnóstica también, porque $g(I, E)$ no depende del comando y solo desplaza el objetivo. Con historia y filtro entrenable, $u_k$ entra además a la red, junto con los comandos anteriores. Despejarlo requiere resolver en cada paso una ecuación no lineal en $(P_k, Q_k)$, sin fórmula cerrada. Esa ecuación puede tener varias soluciones o ninguna: el entrenamiento no obliga a la red a ser monótona en $u_k$, y fuera del rango de los estímulos de entrenamiento ($|P| \le 12$, $|Q| \le 14$) la red no tiene datos que la restrinjan. Un controlador que use estos modelos sin invertirlos (MPC, o la estructura IMC clásica con el modelo completo en paralelo) evita ese problema.
+**Invertibilidad.** El controlador del paper fija un $\dot x$ objetivo y despeja el comando que lo produce. En el backbone, $u_k$ entra sumado al argumento de una sigmoidea monótona, y la inversión del modelo es en forma cerrada (ec. 6 del paper). En la corrección sin memoria también, porque $g(I, E)$ no depende del comando y solo desplaza el objetivo. Con historia y banco de filtros FIR, $u_k$ entra además a la red, junto con los comandos anteriores. Despejarlo requiere resolver en cada paso una ecuación no lineal en $(P_k, Q_k)$, sin fórmula cerrada. Esa ecuación puede tener varias soluciones o ninguna: el entrenamiento no obliga a la red a ser monótona en $u_k$, y fuera del rango de los estímulos de entrenamiento ($|P| \le 12$, $|Q| \le 14$) la red no tiene datos que la restrinjan. Un controlador que use estos modelos sin invertirlos (MPC, o la estructura IMC clásica con el modelo completo en paralelo) evita ese problema.
 **Valores identificados** con σ = 0,01, semilla 0, para quien quiera usar los parámetros directamente:
 
 | | $w_{EE}$ | $w_{EI}$ | $w_{IE}$ | $w_{II}$ | $\tau_e$ | $\tau_i$ | $a_e$ | $a_i$ | $\theta_e$ | $\theta_i$ |
 |------------------------|----|----|----|----|----|----|----|----|----|----|
 | verdaderos | 6,40 | 4,80 | 6,00 | 1,20 | 1,00 | 2,00 | 1,20 | 1,00 | 2,80 | 4,00 |
 | refractariedad, white-box | 5,98 | 4,69 | 5,78 | 1,65 | 1,04 | 2,07 | 1,05 | 0,89 | 2,70 | 3,84 |
-| refractariedad, agnóstica con warm start | 6,39 | 4,79 | 5,99 | 1,26 | 1,04 | 2,08 | 1,20 | 1,01 | 2,77 | 3,95 |
+| refractariedad, corrección sin memoria con warm start | 6,39 | 4,79 | 5,99 | 1,26 | 1,04 | 2,08 | 1,20 | 1,01 | 2,77 | 3,95 |
 | refractariedad, backbone expandido | 6,41 | 4,79 | 6,00 | 1,21 | 0,99 | 1,99 | 1,20 | 1,00 | 2,81 | 4,00 |
 | actuador, white-box | 10,82 | 9,18 | 16,21 | 7,59 | 1,70 | 3,03 | 0,76 | 0,34 | 3,39 | 8,49 |
 | actuador, historia con comando actual, warm start | 12,60 | 9,72 | 18,37 | 2,17 | 1,64 | 2,60 | 0,49 | 0,19 | 4,28 | 12,10 |
 | actuador, backbone expandido con warm start | 6,39 | 4,79 | 5,99 | 1,20 | 1,00 | 2,00 | 1,20 | 1,00 | 2,80 | 4,00 |
 
-En el actuador, el white-box y las redes compensan el recorte deformando $\hat\beta$: el error medio es de 122 % en el white-box y de 98 % en la historia con comando actual (σ = 0,01, semilla 0). El backbone expandido representa el recorte y queda en 0,11 %.
+En el actuador, el white-box y las redes compensan la saturación dura deformando $\hat\beta$: el error medio es de 122 % en el white-box y de 98 % en la historia con comando actual (σ = 0,01, semilla 0). El backbone expandido representa la saturación dura y queda en 0,11 %.
 
 ## 9. Archivos y funciones
 
 | archivo | qué contiene |
 |----------|-------------|
-| `src/neural_ode/dynamics.py` | `GrayBoxWC` (backbone, red, backbone expandido refractario), `_FIRMLP` (filtro entrenable) |
+| `src/neural_ode/dynamics.py` | `GrayBoxWC` (backbone, red, backbone expandido refractario), `_FIRMLP` (banco de filtros FIR) |
 | `src/neural_ode/memory.py` | `LagGrayBox` (backbone expandido con actuador), `LatentGrayBox`, `fit_aug` |
 | `src/neural_ode/integrate.py` | `rk4_step`, `rollout` |
 | `src/neural_ode/graybox_train.py` | `TrainConfig`, `VARIANTS`, `build_model`, `make_windows`, `apilar_historia`, `fit`, `MejorVal`, `load_split` |

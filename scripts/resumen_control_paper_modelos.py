@@ -32,7 +32,7 @@ USO_TABLA = {"β̂ + g": "β̂ y cancela la red", "β̂ + forma": "β̂ e invier
 
 def nombre_tabla(modelo, planta):
     if modelo == "con red":
-        return "agnóstica (red)" if planta == "refrac" else "historia con comando actual (red)"
+        return "corrección sin memoria (red)" if planta == "refrac" else "historia con comando actual (red)"
     return {"forma exacta": "backbone expandido"}.get(modelo, modelo)
 
 
@@ -48,7 +48,7 @@ def tabla(filas, act="act"):
     for ref, nr in (("theta2s", "theta-gamma de 2 s"), ("gamma50", "gamma continua")):
         ideal = g[(ref, "ideal", "ideal", "β verdaderos", "")][0]
         md += [f"### Referencia {nr}", "",
-               f"Ideal (Wilson-Cowan sin perturbación, β verdaderos): RMSE {coma(ideal['rmse'])} "
+               f"Planta nominal (Wilson-Cowan sin perturbación, β verdaderos): RMSE {coma(ideal['rmse'])} "
                f"(I {coma(ideal['rmse_I'])}, E {coma(ideal['rmse_E'])}).", ""]
         for planta, npl in (("refrac", "refractariedad"), (act, "actuador")):
             md += [f"**Planta con {npl}**", "",
@@ -116,7 +116,7 @@ def main_amplitud():
         ("theta2s|actc|forma exacta|solo β̂", "Planta con actuador, backbone expandido, β̂")])
     figura_dos_tramos(tr, "paper_modelos_amplitud_refractariedad", [
         ("theta2s|refrac|β verdaderos|β verdaderos", "Planta con refractariedad, β verdaderos"),
-        ("theta2s|refrac|con red|β̂ + g", "Planta con refractariedad, agnóstica, β̂ y cancela la red"),
+        ("theta2s|refrac|con red|β̂ + g", "Planta con refractariedad, corrección sin memoria, β̂ y cancela la red"),
         ("theta2s|refrac|forma exacta|β̂ + forma",
          "Planta con refractariedad, backbone expandido, β̂ e invierte la forma")])
     print("escrito: results/control_paper_modelos_amplitud.md y figuras paper_modelos_amplitud_*")
@@ -129,13 +129,13 @@ def main():
     (RAIZ / "results" / "control_paper_modelos.md").write_text(tabla(filas) + "\n", encoding="utf-8")
     tr = dict(np.load(RAIZ / "results" / "control_paper_modelos_trazas.npz"))
     figura(tr, "paper_modelos_actuador", [
-        ("ideal|ideal|β verdaderos", "Ideal: planta sin perturbación, β verdaderos"),
+        ("ideal|ideal|β verdaderos", "Planta nominal (sin perturbación), β verdaderos"),
         ("act|β verdaderos|β verdaderos", "Planta con actuador, β verdaderos"),
         ("act|con red|solo β̂", "Planta con actuador, historia con comando actual (con red), β̂"),
         ("act|forma exacta|solo β̂", "Planta con actuador, backbone expandido, β̂")], (720, 760))
     figura(tr, "paper_modelos_refractariedad", [
         ("refrac|β verdaderos|β verdaderos", "Planta con refractariedad, β verdaderos"),
-        ("refrac|con red|β̂ + g", "Planta con refractariedad, agnóstica (con red), β̂ y cancela la red"),
+        ("refrac|con red|β̂ + g", "Planta con refractariedad, corrección sin memoria (con red), β̂ y cancela la red"),
         ("refrac|forma exacta|β̂ + forma", "Planta con refractariedad, backbone expandido, β̂ e invierte la forma")],
         (600, 900))
     print("escrito: results/control_paper_modelos.md y figuras paper_modelos_*")
