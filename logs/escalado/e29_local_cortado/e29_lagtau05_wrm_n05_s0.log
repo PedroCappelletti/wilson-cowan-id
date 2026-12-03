@@ -1,0 +1,22 @@
+=== escalado · e29_lagtau05_wrm_n05_s0 · lag · actc_amp_2s_n05 · W=10 · epochs=1500 ===
+C:\Users\User\Desktop\wilson-cowan-id\src\neural_ode\memory.py:142: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:839.)
+  alpha = float(torch.clamp(self.raw_alpha, 1e-3, 10.0))
+    ep     0 | data=5.221e-03 | err_max=530.35% tau=0.500 sat=8.333 alpha=0.120
+    ep    99 | val=  5.99%
+    ep   199 | val=  4.44%
+    ep   250 | data=1.498e-03 | err_max= 45.38% tau=0.500 sat=3.283 alpha=0.305
+    ep   299 | val=  4.26%
+    ep   399 | val=  4.26%
+    ep   499 | val=  4.27%
+    ep   500 | data=1.492e-03 | err_max= 33.84% tau=0.500 sat=3.247 alpha=0.308
+    ep   599 | val=  4.27%
+    ep   699 | val=  4.27%
+    ep   750 | data=1.492e-03 | err_max= 33.71% tau=0.500 sat=3.246 alpha=0.308
+    ep   799 | val=  4.27%
+    ep   899 | val=  4.27%
+    ep   999 | val=  4.27%
+    ep  1000 | data=1.492e-03 | err_max= 33.74% tau=0.500 sat=3.244 alpha=0.308
+    ep  1099 | val=  4.26%
+    ep  1199 | val=  4.26%
+    ep  1250 | data=1.492e-03 | err_max= 33.72% tau=0.500 sat=3.239 alpha=0.309

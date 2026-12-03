@@ -93,18 +93,98 @@ refractaria, agnóstica & 0,44 & 0,70 & 0,87 & 0,88 \\
 
 \textbf{Lectura.} Las redes con el comando actual pueden representar el término omitido cuando $\beta$ es el correcto, y aun así su lazo queda lejos. Lo que las separa del simulador en lazo cerrado depende entonces de lo que representan en la región a la que las lleva el controlador. La deformación de $\bh$ no lo explica.
 
-\section{Pruebas de lazo cerrado que están corriendo}
+\section{Pruebas adicionales de lazo cerrado}
 
-Corren en la computadora de acá, con 3 procesos, para 120 y 100~Hz. Deberían terminar en la madrugada del 22/11.
+Terminaron el 23/11, con la gamma de 120 y de 100~Hz. Salvo donde se aclara, los números son de la planta con actuador y recorte, con los modelos entrenados con amplitud grande, la gamma de 120~Hz y la mediana de tres semillas. Ya están en el punto 5 del informe.
 
-\begin{enumerate}[leftmargin=*,itemsep=0.35em]
-\item \textbf{Repetición en lazo abierto con el comando del lazo.} Cada modelo recibe en lazo abierto el comando $P$, $Q$ registrado en el lazo con el simulador, y se mide su distancia a la trayectoria del simulador. Si un modelo sigue al simulador con ese comando y aun así su lazo se separa, la diferencia la amplifica la realimentación. Si no lo sigue, el modelo falla en esa región de comando y estado. Es la prueba de la explicación de la sección anterior.
-\item \textbf{Black-box de amplitud chica en lazo cerrado.} Las black-box de e24 nunca entraron al lazo. Falta su fila en la tabla de lazo cerrado de amplitud chica.
-\item \textbf{Ruido de medición en el lazo.} El controlador mide $I$ y $E$ con el ruido de los datos (desvío por muestra de 0,0032 y 0,016, retenido 0,5~ms), y el simulador y el modelo reciben la misma realización. Hasta ahora todo el lazo cerrado era sin ruido, y es lo primero que preguntaría alguien de control.
-\item \textbf{Distancia lenta y rizo.} La distancia del actuador partida en la parte por debajo y por encima de 200~Hz, para todos los modelos y semillas. Lo de la Sección~1 se midió solo en una semilla.
-\end{enumerate}
+\textbf{Repetición en lazo abierto con el comando del lazo.} Cada modelo recibe en lazo abierto el comando $P$, $Q$ registrado en el lazo con el simulador, y se mide su distancia a la trayectoria del simulador (Tabla~\ref{tab:rep}). Los modelos sin memoria del comando se separan mucho en lazo abierto (0,14 a 0,27), y la realimentación los acerca (0,033 a 0,071 en lazo cerrado). Los que tienen memoria ya quedan lejos con el comando del lazo (0,025 a 0,066), a una distancia del orden de la de su lazo o menor. Su diferencia con el simulador está antes de cerrar el lazo, en la región de comando y estado a la que los lleva el controlador. El backbone expandido queda en 0,002 o menos. Con 100~Hz, en la gamma continua, las redes con memoria se separan más (0,069 a 0,108).
 
-\textbf{Primeras filas de la repetición} (theta-gamma, 120~Hz, semilla 0, $\sigma = 0{,}01$, distancia a la trayectoria del simulador en lazo abierto con el comando del lazo): backbone expandido 0,001; filtro entrenable 0,025; black-box con historia 0,026; historia sin comando actual 0,040; historia con comando actual 0,048; black-box 0,141; agnóstica 0,249; white-box 0,265. En lazo cerrado esos modelos quedaban a entre 0,033 y 0,061 del simulador. Los modelos sin memoria del comando se separan mucho en lazo abierto (0,14 a 0,27) y la realimentación los acerca. Los que tienen memoria quedan en lazo abierto a una distancia parecida a la de su lazo, o menor. Es preliminar: falta el resto de las semillas y la gamma continua.
+\begin{table}[H]
+\centering
+\small
+\caption{Distancia a la trayectoria del simulador en lazo abierto con el comando registrado en el lazo con el simulador (repetición), y distancia al lazo con el simulador en lazo cerrado (lazo). $\sigma = 0{,}01$, gamma de 120~Hz.}
+\label{tab:rep}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& \multicolumn{2}{c}{theta-gamma} & \multicolumn{2}{c}{gamma 50~ms} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+planta en el lazo & repetición & lazo & repetición & lazo \\
+\midrule
+white-box & 0,265 & 0,037 & 0,177 & 0,068 \\
+agnóstica & 0,252 & 0,041 & 0,159 & 0,071 \\
+black-box & 0,143 & 0,033 & 0,190 & 0,064 \\
+historia con comando actual & 0,037 & 0,040 & 0,066 & 0,075 \\
+historia sin comando actual & 0,041 & 0,061 & 0,063 & 0,111 \\
+filtro entrenable & 0,025 & 0,037 & 0,043 & 0,072 \\
+black-box con historia & 0,026 & 0,036 & 0,039 & 0,078 \\
+backbone expandido & 0,001 & 0,012 & 0,002 & 0,008 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Black-box de amplitud chica.} La black-box queda a la distancia del white-box en theta-gamma y gamma (0,045 y 0,063 con $\sigma = 0{,}01$) y a 0,002 con las referencias en rango. La black-box con historia pierde el seguimiento en las cuatro referencias, con distancias de 0,45 a 0,72. Con 100~Hz dan lo mismo.
+
+\textbf{Distancia lenta y rizo.} La diferencia entre los dos lazos se separa con un Butterworth de cuarto orden en 200~Hz, aplicado hacia adelante y hacia atrás, en una parte lenta y el rizo del ciclo límite. En gamma, las redes con memoria tienen una parte lenta de 0,010 a 0,012 (0,044 la historia sin comando actual) y un rizo de alrededor de 0,07. Siguen la forma lenta del lazo y no reproducen el ciclo límite. Los modelos sin memoria tienen además una parte lenta mayor (0,020 a 0,031). El backbone expandido queda en 0,011 o menos en las dos partes. Con 100~Hz, su distancia de 0,070 en gamma se separa en 0,006 de parte lenta y 0,069 de rizo con las tres semillas, lo mismo que la Sección~1 mostraba con una.
+
+\textbf{Ruido de medición: qué ruido es.} Es el ruido de observación de los datos de entrenamiento, puesto en las mediciones que usa el controlador:
+\begin{itemize}[leftmargin=*,itemsep=0.15em]
+\item gaussiano blanco, de media cero, sumado a $I$ y a $E$, independiente entre las dos variables y entre muestras;
+\item con desvío por muestra de 0,0032 y 0,016. Los niveles se llaman $\sigma = 0{,}01$ y $0{,}05$ porque están definidos como equivalentes a 20~kHz, y a los 2~kHz de los datos el desvío por muestra es $\sigma/\sqrt{10}$;
+\item muestreado cada 0,5~ms, el paso de los datos, y retenido entre muestras. El controlador se actualiza cada 0,005~ms y ve el mismo valor durante 100 pasos, como un controlador que mide a 2~kHz;
+\item solo en la medición. La planta y el modelo integran sin ruido de proceso, y el ruido les llega a través del comando. La distancia entre lazos y el RMSE se calculan sobre las trayectorias sin ruido.
+\end{itemize}
+El lazo con el simulador y el lazo con cada modelo reciben la misma realización, con semilla fija, para que la distancia mida la diferencia entre modelos y no la de dos sorteos. Cada modelo se cierra con el nivel de ruido con el que se entrenó.
+
+\textbf{Ruido: resultado.} Con $\sigma = 0{,}01$, el orden de los modelos se mantiene en las cuatro referencias y con las dos frecuencias. En theta-gamma y gamma, las distancias cambian 0,006 o menos (Tabla~\ref{tab:ruido}), y el RMSE del lazo con el simulador pasa de 0,057 a 0,058 en theta-gamma y de 0,068 a 0,065 en gamma. Con $\sigma = 0{,}05$, el backbone expandido sigue siendo el más cercano en theta-gamma (0,024). En gamma sube de 0,008 a 0,061 porque el ruido desfasa los rizos, que con 120~Hz estaban en fase, y su parte lenta queda en 0,011. Con 100~Hz pasa lo contrario: los rizos estaban en contrafase y el ruido baja su distancia de 0,070 a 0,030. En la refractaria, todos los modelos quedan a 0,007 o menos con los dos niveles, salvo la black-box con historia de amplitud chica.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Distancia al lazo con el simulador con ruido de medición en el controlador, gamma de 120~Hz, en el formato $\sigma = 0{,}01$ / $0{,}05$.}
+\label{tab:ruido}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+planta en el lazo & theta-gamma & gamma 50~ms \\
+\midrule
+white-box & 0,036 / 0,040 & 0,066 / 0,069 \\
+agnóstica & 0,040 / 0,042 & 0,069 / 0,072 \\
+historia con comando actual & 0,042 / 0,049 & 0,076 / 0,071 \\
+historia sin comando actual & 0,060 / 0,066 & 0,113 / 0,110 \\
+filtro entrenable & 0,039 / 0,039 & 0,071 / 0,071 \\
+backbone expandido & 0,014 / 0,024 & 0,007 / 0,061 \\
+black-box & 0,034 / 0,038 & 0,062 / 0,066 \\
+black-box con historia & 0,037 / 0,042 & 0,078 / 0,066 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Con las referencias en rango, el ruido pone un piso a la distancia (Tabla~\ref{tab:ruido_rango}). Con $\sigma = 0{,}01$, el backbone expandido sigue a 0,002 o menos, y el white-box, la agnóstica, las black-box y el filtro entrenable suben a entre 0,010 y 0,028. Con $\sigma = 0{,}05$, todos los modelos quedan entre 0,021 y 0,089, y la distancia deja de separarlos. El ruido también degrada el seguimiento del propio simulador: en theta en rango, el RMSE pasa de 0,011 sin ruido a 0,015 y 0,046. Casi toda esa distancia está por encima de 200~Hz. En la parte lenta, con $\sigma = 0{,}05$, el backbone expandido queda en 0,006 y la historia sin comando actual entre 0,029 y 0,042, y el orden se mantiene.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Distancia al lazo con el simulador con las referencias en rango, sin ruido y con ruido de medición en el controlador, en el formato $\sigma = 0{,}01$ / $0{,}05$. Sin ruido, el formato indica el nivel de ruido de los datos de entrenamiento.}
+\label{tab:ruido_rango}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& \multicolumn{2}{c}{theta en rango} & \multicolumn{2}{c}{gamma en rango} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+planta en el lazo & sin ruido & con ruido & sin ruido & con ruido \\
+\midrule
+white-box & 0,007 / 0,007 & 0,013 / 0,046 & 0,021 / 0,021 & 0,024 / 0,039 \\
+agnóstica & 0,008 / 0,008 & 0,013 / 0,046 & 0,008 / 0,008 & 0,012 / 0,031 \\
+historia con comando actual & 0,020 / 0,004 & 0,023 / 0,058 & 0,030 / 0,039 & 0,027 / 0,047 \\
+historia sin comando actual & 0,072 / 0,074 & 0,073 / 0,089 & 0,061 / 0,063 & 0,065 / 0,075 \\
+filtro entrenable & 0,004 / 0,003 & 0,028 / 0,054 & 0,003 / 0,003 & 0,018 / 0,036 \\
+backbone expandido & 0,000 / 0,000 & 0,001 / 0,048 & 0,000 / 0,000 & 0,001 / 0,025 \\
+black-box & 0,002 / 0,002 & 0,011 / 0,046 & 0,004 / 0,004 & 0,010 / 0,030 \\
+black-box con historia & 0,003 / 0,002 & 0,014 / 0,056 & 0,004 / 0,003 & 0,012 / 0,040 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Lectura.} Con $\sigma = 0{,}01$ el ruido no cambia el orden de los modelos. Con $\sigma = 0{,}05$ y referencias chicas, el ruido aleja los dos lazos más que la diferencia entre modelos, y la comparación queda en la parte lenta.
 
 \section{Backbone expandido con la forma equivocada (e29)}
 
@@ -118,6 +198,6 @@ Son 18 corridas (dos ruidos, tres semillas), en la otra computadora. Cuando est�
 
 \section{Informe final}
 
-El informe sigue el instructivo del concurso, con los nueve puntos y las firmas. El punto 5 incluye la metodología completa y los resultados de los dos regímenes, con los agregados de esta semana (100~Hz y e28). Están marcados en amarillo lo que falta de las pruebas en curso, de e29 y los datos administrativos. Se entrega el 11/12.
+El informe sigue el instructivo del concurso, con los nueve puntos y las firmas. El punto 5 incluye la metodología completa y los resultados de los dos regímenes, con los agregados de esta semana (100~Hz y e28). Las pruebas de la Sección~3 ya están en el punto 5. Quedan marcados en amarillo e29 y los datos administrativos. Se entrega el 11/12.
 
 \end{document}

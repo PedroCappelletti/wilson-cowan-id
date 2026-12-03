@@ -1,6 +1,6 @@
 # Arma los PDF técnicos de docs/ desde sus .md con pandoc y XeLaTeX (Arial, A4).
 # Los wikilinks de Obsidian pasan a «título». Sin argumentos arma los tres;
-# con nombres (sin .md) arma solo esos. Rutas de pandoc y MiKTeX de esta máquina.
+# con nombres (sin .md) arma solo esos. pandoc y xelatex se buscan en el PATH.
 # md_a_pdf.py es otro camino (HTML) y no da el mismo resultado.
 import os
 import re
@@ -12,9 +12,10 @@ from pathlib import Path
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 TMP = Path(tempfile.mkdtemp(prefix="docs_pdf_"))
-PANDOC = r"C:\Users\User\AppData\Local\Pandoc\pandoc.exe"
-MIKTEX = r"C:\Users\User\AppData\Local\Programs\MiKTeX\miktex\bin\x64"
-env = dict(os.environ, PATH=MIKTEX + os.pathsep + os.environ["PATH"])
+PANDOC = shutil.which("pandoc")
+if PANDOC is None or shutil.which("xelatex") is None:
+    sys.exit("Faltan pandoc o xelatex en el PATH (MiKTeX o TeX Live).")
+env = dict(os.environ)
 
 TODOS = ("arquitectura_modelos", "controlador_paper_simulador_y_modelos", "controlador_planta_modelo")
 for nombre in sys.argv[1:] or TODOS:

@@ -1,0 +1,29 @@
+=== escalado · e29_lagtanh_wrm_n05_s1 · lag · actc_amp_2s_n05_s1 · W=10 · epochs=1500 ===
+D:\wilson-cowan-amplitud\src\neural_ode\memory.py:142: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:839.)
+  alpha = float(torch.clamp(self.raw_alpha, 1e-3, 10.0))
+    ep     0 | data=5.661e-03 | err_max=524.96% tau=0.595 sat=12.500 alpha=0.080
+    ep    99 | val=  5.83%
+    ep   199 | val=  4.31%
+    ep   250 | data=7.332e-04 | err_max= 59.83% tau=0.872 sat=3.193 alpha=0.313
+    ep   299 | val=  3.36%
+    ep   399 | val=  3.25%
+    ep   499 | val=  3.23%
+    ep   500 | data=5.785e-04 | err_max= 35.52% tau=0.953 sat=2.598 alpha=0.385
+    ep   599 | val=  3.22%
+    ep   699 | val=  3.26%
+    ep   750 | data=5.784e-04 | err_max= 31.54% tau=0.953 sat=2.596 alpha=0.385
+    ep   799 | val=  3.22%
+    ep   899 | val=  3.34%
+    ep   999 | val=  3.22%
+    ep  1000 | data=5.784e-04 | err_max= 31.52% tau=0.953 sat=2.595 alpha=0.385
+    ep  1099 | val=  3.14%
+    ep  1199 | val=  3.22%
+    ep  1250 | data=5.784e-04 | err_max= 31.50% tau=0.953 sat=2.595 alpha=0.385
+    ep  1299 | val=  3.20%
+    ep  1399 | val=  3.22%
+    ep  1499 | data=5.784e-04 | err_max= 31.55% tau=0.953 sat=2.597 alpha=0.385
+    ep  1499 | val=  3.23%
+
+  RESULTADO e29_lagtanh_wrm_n05_s1: NRMSE_test=5.57% (I=6.11 E=5.03) R2df=0.965 err_param=15.49% [2248.7 min]
+  -> results\escalado\e29_lagtanh_wrm_n05_s1.json

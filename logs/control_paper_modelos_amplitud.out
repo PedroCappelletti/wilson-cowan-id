@@ -1,0 +1,92 @@
+90 simulaciones, 3 procesos
+  theta2s  ideal   ideal         β verdaderos       s-1  RMSE 0.0382
+  theta2s  refrac  β verdaderos  β verdaderos       s-1  RMSE 0.0386
+  theta2s  refrac  white-box     solo β̂      _n01  s 0  RMSE 0.0386
+  theta2s  refrac  con red       solo β̂      _n01  s 0  RMSE 0.0386
+  theta2s  refrac  forma exacta  β̂ + forma   _n01  s 0  RMSE 0.0384
+  theta2s  refrac  con red       solo β̂      _n01  s 1  RMSE 0.0386
+  theta2s  refrac  white-box     solo β̂      _n01  s 1  RMSE 0.0386
+  theta2s  refrac  forma exacta  β̂ + forma   _n01  s 1  RMSE 0.0384
+  theta2s  refrac  con red       β̂ + g       _n01  s 0  RMSE 0.0392
+  theta2s  refrac  white-box     solo β̂      _n01  s 2  RMSE 0.0386
+  theta2s  refrac  con red       solo β̂      _n01  s 2  RMSE 0.0386
+  theta2s  refrac  con red       β̂ + g       _n01  s 1  RMSE 0.0392
+  theta2s  refrac  forma exacta  β̂ + forma   _n01  s 2  RMSE 0.0384
+  theta2s  refrac  white-box     solo β̂      _n05  s 0  RMSE 0.0386
+  theta2s  refrac  con red       solo β̂      _n05  s 0  RMSE 0.0386
+  theta2s  refrac  con red       β̂ + g       _n01  s 2  RMSE 0.0392
+  theta2s  refrac  forma exacta  β̂ + forma   _n05  s 0  RMSE 0.0384
+  theta2s  refrac  white-box     solo β̂      _n05  s 1  RMSE 0.0386
+  theta2s  refrac  con red       solo β̂      _n05  s 1  RMSE 0.0386
+  theta2s  refrac  forma exacta  β̂ + forma   _n05  s 1  RMSE 0.0384
+  theta2s  refrac  con red       β̂ + g       _n05  s 0  RMSE 0.0392
+  theta2s  refrac  white-box     solo β̂      _n05  s 2  RMSE 0.0386
+  theta2s  refrac  con red       solo β̂      _n05  s 2  RMSE 0.0386
+  theta2s  refrac  forma exacta  β̂ + forma   _n05  s 2  RMSE 0.0384
+  theta2s  refrac  con red       β̂ + g       _n05  s 1  RMSE 0.0392
+  theta2s  actc    β verdaderos  β verdaderos       s-1  RMSE 0.0570
+  theta2s  actc    white-box     solo β̂      _n01  s 0  RMSE 0.0736
+  theta2s  actc    con red       solo β̂      _n01  s 0  RMSE 0.0738
+  theta2s  refrac  con red       β̂ + g       _n05  s 2  RMSE 0.0392
+  theta2s  actc    forma exacta  solo β̂      _n01  s 0  RMSE 0.0583
+  theta2s  actc    white-box     solo β̂      _n01  s 1  RMSE 0.0739
+  theta2s  actc    con red       solo β̂      _n01  s 1  RMSE 0.0807
+  theta2s  actc    forma exacta  solo β̂      _n01  s 1  RMSE 0.0584
+  theta2s  actc    white-box     solo β̂      _n01  s 2  RMSE 0.0739
+  theta2s  actc    con red       solo β̂      _n01  s 2  RMSE 0.0850
+  theta2s  actc    forma exacta  solo β̂      _n01  s 2  RMSE 0.0583
+  theta2s  actc    white-box     solo β̂      _n05  s 0  RMSE 0.0726
+  theta2s  actc    con red       solo β̂      _n05  s 0  RMSE 0.0788
+  theta2s  actc    forma exacta  solo β̂      _n05  s 0  RMSE 0.0611
+  theta2s  actc    white-box     solo β̂      _n05  s 1  RMSE 0.0725
+  theta2s  actc    con red       solo β̂      _n05  s 1  RMSE 0.0797
+  theta2s  actc    forma exacta  solo β̂      _n05  s 1  RMSE 0.0580
+  theta2s  actc    white-box     solo β̂      _n05  s 2  RMSE 0.0726
+  gamma50  ideal   ideal         β verdaderos       s-1  RMSE 0.0324
+  theta2s  actc    con red       solo β̂      _n05  s 2  RMSE 0.0900
+  gamma50  refrac  β verdaderos  β verdaderos       s-1  RMSE 0.0339
+  gamma50  refrac  white-box     solo β̂      _n01  s 0  RMSE 0.0324
+  gamma50  refrac  con red       solo β̂      _n01  s 0  RMSE 0.0340
+  gamma50  refrac  forma exacta  β̂ + forma   _n01  s 0  RMSE 0.0324
+  gamma50  refrac  white-box     solo β̂      _n01  s 1  RMSE 0.0324
+  gamma50  refrac  con red       β̂ + g       _n01  s 0  RMSE 0.0337
+  gamma50  refrac  con red       solo β̂      _n01  s 1  RMSE 0.0340
+  gamma50  refrac  forma exacta  β̂ + forma   _n01  s 1  RMSE 0.0324
+  gamma50  refrac  con red       β̂ + g       _n01  s 1  RMSE 0.0336
+  gamma50  refrac  white-box     solo β̂      _n01  s 2  RMSE 0.0324
+  gamma50  refrac  con red       solo β̂      _n01  s 2  RMSE 0.0340
+  theta2s  actc    forma exacta  solo β̂      _n05  s 2  RMSE 0.0561
+  gamma50  refrac  forma exacta  β̂ + forma   _n01  s 2  RMSE 0.0324
+  gamma50  refrac  con red       solo β̂      _n05  s 0  RMSE 0.0339
+  gamma50  refrac  white-box     solo β̂      _n05  s 0  RMSE 0.0323
+  gamma50  refrac  con red       β̂ + g       _n01  s 2  RMSE 0.0336
+  gamma50  refrac  forma exacta  β̂ + forma   _n05  s 0  RMSE 0.0324
+  gamma50  refrac  white-box     solo β̂      _n05  s 1  RMSE 0.0323
+  gamma50  refrac  con red       solo β̂      _n05  s 1  RMSE 0.0339
+  gamma50  refrac  con red       β̂ + g       _n05  s 0  RMSE 0.0338
+  gamma50  refrac  forma exacta  β̂ + forma   _n05  s 1  RMSE 0.0324
+  gamma50  refrac  white-box     solo β̂      _n05  s 2  RMSE 0.0323
+  gamma50  refrac  con red       solo β̂      _n05  s 2  RMSE 0.0339
+  gamma50  refrac  con red       β̂ + g       _n05  s 1  RMSE 0.0338
+  gamma50  refrac  forma exacta  β̂ + forma   _n05  s 2  RMSE 0.0324
+  gamma50  actc    β verdaderos  β verdaderos       s-1  RMSE 0.0676
+  gamma50  actc    white-box     solo β̂      _n01  s 0  RMSE 0.0961
+  gamma50  refrac  con red       β̂ + g       _n05  s 2  RMSE 0.0337
+  gamma50  actc    con red       solo β̂      _n01  s 0  RMSE 0.0907
+  gamma50  actc    forma exacta  solo β̂      _n01  s 0  RMSE 0.0675
+  gamma50  actc    forma exacta  solo β̂      _n01  s 1  RMSE 0.0648
+  gamma50  actc    white-box     solo β̂      _n01  s 1  RMSE 0.0961
+  gamma50  actc    con red       solo β̂      _n01  s 1  RMSE 0.0551
+  gamma50  actc    forma exacta  solo β̂      _n01  s 2  RMSE 0.0672
+  gamma50  actc    white-box     solo β̂      _n01  s 2  RMSE 0.0961
+  gamma50  actc    con red       solo β̂      _n01  s 2  RMSE 0.0893
+  gamma50  actc    white-box     solo β̂      _n05  s 0  RMSE 0.0959
+  gamma50  actc    forma exacta  solo β̂      _n05  s 0  RMSE 0.0710
+  gamma50  actc    con red       solo β̂      _n05  s 0  RMSE 0.0791
+  gamma50  actc    white-box     solo β̂      _n05  s 1  RMSE 0.0958
+  gamma50  actc    con red       solo β̂      _n05  s 1  RMSE 0.0650
+  gamma50  actc    forma exacta  solo β̂      _n05  s 1  RMSE 0.0584
+  gamma50  actc    white-box     solo β̂      _n05  s 2  RMSE 0.0959
+  gamma50  actc    con red       solo β̂      _n05  s 2  RMSE 0.0747
+  gamma50  actc    forma exacta  solo β̂      _n05  s 2  RMSE 0.0564
+-> C:\Users\User\Desktop\wilson-cowan-id\results\control_paper_modelos_amplitud.json

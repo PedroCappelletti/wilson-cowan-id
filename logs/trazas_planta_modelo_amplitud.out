@@ -1,0 +1,12 @@
+C:\Users\User\Desktop\wilson-cowan-id\src\neural_ode\memory.py:142: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:839.)
+  alpha = float(torch.clamp(self.raw_alpha, 1e-3, 10.0))
+actc    simulador      listo
+actc    white-box      listo
+actc    con red        listo
+actc    forma exacta   listo
+refrac  simulador      listo
+refrac  white-box      listo
+refrac  con red        listo
+refrac  forma exacta   listo
+-> C:\Users\User\Desktop\wilson-cowan-id\results\control_planta_modelo_amplitud_trazas.npz
