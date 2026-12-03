@@ -183,7 +183,7 @@ Funciones: `fit` y `TrainConfig` en `src/neural_ode/graybox_train.py`; `fit_aug`
 
 ## 8. Consecuencias para el diseño del controlador
 
-> **Prueba previa, no vigente.** Esta sección trata el modelo identificado usado dentro del controlador. Fue una prueba y no es la línea actual del proyecto. Lo vigente es el controlador del paper tal cual, con los parámetros del `.m`, y el modelo identificado conectado al controlador en lugar de la planta, al lado del simulador: `controlador_planta_modelo.pdf`.
+> **Prueba previa, no vigente.** Esta sección trata el modelo identificado usado dentro del controlador. Fue una prueba y no es la línea actual del proyecto. Lo vigente es el controlador del paper tal cual, con los parámetros del paper, y el modelo identificado conectado al controlador en lugar de la planta, al lado del simulador: `controlador_planta_modelo.pdf`.
 
 **Evaluación del modelo dentro del controlador.** Todos los modelos son módulos de PyTorch con firma `modelo(x, P, Q) → ẋ` (en el backbone expandido con actuador, `x` incluye $\hat P$ y $\hat Q$), así que $\partial \dot x / \partial u_k$ se obtiene por diferenciación automática. Un checkpoint se carga con `cargar(ruta)`, en `scripts/esc_eval.py`, que reconstruye la variante a partir de los flags guardados y devuelve el modelo y el checkpoint.
 
