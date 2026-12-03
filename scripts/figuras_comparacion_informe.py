@@ -189,7 +189,7 @@ def corrida_libre():
     verdad = limpio["E"][j]
 
     fig, axs = plt.subplots(len(LIBRE), 2, figsize=(6.5, 1.25 * len(LIBRE) + 0.4),
-                            sharey=True, gridspec_kw={"width_ratios": [2.3, 1], "wspace": 0.1})
+                            sharey=True, gridspec_kw={"width_ratios": [2.3, 1], "wspace": 0.2})
     for fila, (nom, tag, color) in zip(axs, LIBRE):
         m = cargar(RES / "models" / f"{tag}.pt")[0]
         with torch.no_grad():
@@ -211,7 +211,7 @@ def corrida_libre():
         ax.plot(t, verdad, color=TINTA, lw=1.2)
         ax.plot(t, pred[:, 1], color=color, lw=1.3, ls=(0, (3, 1.5)))
         ax.set_xlim(*ZOOM)
-        ax.set_xticks([1760, 1800, 1840, 1880])
+        ax.set_xticks([1750, 1800, 1850, 1900])
         for ax in fila:
             ax.xaxis.set_major_formatter(FuncFormatter(coma))
             ax.yaxis.set_major_formatter(FuncFormatter(coma))

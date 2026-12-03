@@ -1,7 +1,7 @@
 # Figuras del informe final que no salen de otro script del repo:
 #  - trazas de theta-gamma (theta2s_E_1, theta2s_E_2): referencia punteada,
 #    respuesta llena, un lazo por panel, el simulador en su propia fila;
-#    principio (0-350 ms) y tramo del medio (1150-1500 ms).
+#    primeros y últimos 400 ms de la referencia de 2 s.
 #  - RMSE de seguimiento contra distancia al lazo con el simulador (rmse_vs_distancia).
 #  - saturación dura en ±3 sin la curva de la tanh ni la franja del rango preliminar (saturacion).
 # Salen a results/figures/informe/; al informe se copian a mano.
@@ -29,7 +29,7 @@ TINTA, TINTA2 = "#1f1f1e", "#5c5c58"
 COLORES = {"simulador": TINTA2, "white-box": "#9a9a96", "agnóstica": "#1baf7a",
            "historia con comando actual": "#eb6834", "filtro 8 canales": "#6250d6",
            "estado de filtro": "#2a78d6", "black-box": "#e34948", "black-box con historia": "#b5651d"}
-TRAMOS = [(0, 350), (1150, 1500)]
+TRAMOS = [(0, 400), (1600, 2000)]
 plt.rcParams.update({
     "font.family": "Arial", "font.size": 11, "axes.titlesize": 11, "axes.labelsize": 11,
     "xtick.labelsize": 10, "ytick.labelsize": 10, "legend.fontsize": 11,
@@ -61,7 +61,7 @@ def trazas():
                 ax.plot(t[a:b], z[f"{i}_{j}_E"][a:b], color=COLORES[nom], lw=1.4)
                 ax.plot(t[a:b], z[f"{i}_{j}_rE"][a:b], color=TINTA, lw=1.0, ls=(0, (3, 2)))
                 ax.set_xlim(a0, b0)
-                ax.set_xticks(range(a0 if a0 == 0 else a0 + 50, b0, 100))
+                ax.set_xticks(range(a0, b0 + 1, 100))
                 ax.xaxis.set_major_formatter(FuncFormatter(coma))
                 ax.yaxis.set_major_formatter(FuncFormatter(coma))
             rm = f"{float(z[f'{i}_{j}_rmse'][2]):.3f}".replace(".", ",")

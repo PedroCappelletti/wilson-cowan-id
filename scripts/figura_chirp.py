@@ -18,7 +18,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 OUT = RAIZ / "docs" / "informe_final" / "figuras" / "chirp_barrido.pdf"
 ESCENARIO = "chirp_A5"          # amplitud 5, banda de 10 a 80 Hz
 coma = FuncFormatter(lambda v, _: f"{v:.10g}".replace(".", ",").replace("-", "−"))
-plt.rcParams.update({"font.family": "sans-serif", "font.size": 11, "axes.spines.top": False,
+plt.rcParams.update({"font.family": "Arial", "font.size": 11, "axes.spines.top": False,
                      "axes.spines.right": False, "pdf.fonttype": 42})
 
 d = np.load(RAIZ / "data/processed/uncertain/actc_amp_2s.npz", allow_pickle=True)
@@ -46,10 +46,8 @@ for j, (x0, x1, titulo) in enumerate(((100, 250, "inicio del estímulo, alrededo
     ax2.spines["top"].set_visible(False)
     ax.set_title(titulo, loc="left", fontsize=11)
     ax.set_xlabel("tiempo (ms)")
-    if j == 0:
-        ax.set_ylabel("P")
-    else:
-        ax2.set_ylabel("E")
+    ax.set_ylabel("P")
+    ax2.set_ylabel("E")
     ax.xaxis.set_major_formatter(coma)
     ax2.yaxis.set_major_formatter(coma)
 fig.tight_layout()

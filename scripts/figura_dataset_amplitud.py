@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # Ejemplos del dataset de amplitud grande: comando P y respuesta E de la
 # planta con actuador con recorte, una familia por fila, amplitudes 2 y 10.
-# Cada fila tiene su ventana, elegida para que se vea la estructura de la
-# familia: dos ciclos theta enteros, varios eventos de Poisson, el chirp
-# completo. El eje de tiempo va en todos los paneles.
+# Todas las ventanas arrancan en 400 ms y duran 100 ms, salvo theta-gamma
+# (200 ms, para que entren varias ráfagas) y el chirp, que va entero.
+# El eje de tiempo va en todos los paneles.
 #
 #   python scripts/figura_dataset_amplitud.py
 
@@ -27,7 +27,9 @@ d = np.load(RAIZ / "data/processed/uncertain/actc_amp_2s.npz", allow_pickle=True
 lab = list(d["labels"]); t = d["t"]
 fams = ["square", "aprbs", "thetagamma", "poisson", "chirp", "ruido"]
 VENTANA = {"square": (400, 500), "aprbs": (400, 500), "thetagamma": (400, 600),
-           "poisson": (400, 550), "chirp": (0, 2000), "ruido": (400, 500)}
+           "poisson": (400, 500), "chirp": (0, 2000), "ruido": (400, 500)}
+NOMBRE = {"square": "onda cuadrada", "aprbs": "APRBS", "thetagamma": "theta-gamma",
+          "poisson": "tren de Poisson", "chirp": "chirp", "ruido": "ruido de banda limitada"}
 fig, axs = plt.subplots(len(fams), 2, figsize=(11, 14))
 for i, fam in enumerate(fams):
     a, b = (np.searchsorted(t, v) for v in VENTANA[fam])
@@ -41,10 +43,9 @@ for i, fam in enumerate(fams):
         ax2.plot(t[a:b], d["E"][k, a:b], color="#1f1f1e", lw=0.4 if fam == "chirp" else 1.3, label="E")
         ax2.set_ylim(-0.1, 1.0)
         ax2.spines["top"].set_visible(False)
-        ax.set_title(f"{fam}, A = {A}", loc="left", fontsize=11)
+        ax.set_title(f"{NOMBRE[fam]}, A = {A}", loc="left", fontsize=11)
         ax.yaxis.set_major_formatter(coma); ax2.yaxis.set_major_formatter(coma)
-        if j == 0: ax.set_ylabel("P")
-        if j == 1: ax2.set_ylabel("E")
+        ax.set_ylabel("P"); ax2.set_ylabel("E")
         ax.set_xlim(*VENTANA[fam])
         ax.set_xlabel("tiempo (ms)", fontsize=10)
         ax.xaxis.set_major_formatter(coma)
