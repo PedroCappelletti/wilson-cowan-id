@@ -87,6 +87,7 @@ Como $\mathcal{N}_\phi$ no depende de $u$, (2) sigue siendo afín en $u$ dentro 
 ### 4.2 Historia del comando: $\xi = (I, E, P_k, \dots, P_{k-K+1}, Q_k, \dots, Q_{k-K+1})$
 
 $\xi \in \mathbb{R}^{2+2K}$ (variante `H`, `correction_inputs="xhist"`). La red ve el comando actual y los $K - 1$ anteriores de cada canal, a paso $\Delta t$:
+
 - con $K = 10$ (5 ms de memoria), 1858 pesos;
 - con $K = 40$ (20 ms), 3778.
 
@@ -157,6 +158,7 @@ Para el control, $u$ llega a $x$ solo a través de $\hat u$: el grado relativo d
 ## 6. Cómo se obtienen los parámetros
 
 `scripts/esc_run.py` entrena una configuración. Con datos de 2 s:
+
 1. **Ventanas.** Las trayectorias de entrenamiento (72 escenarios) se parten en ventanas de $W = 10$ muestras (5 ms), o de 40 (20 ms) en los entrenamientos `B400`. Cada una arranca del estado observado (`make_windows`).
 2. **Pérdida.** El error cuadrático medio entre la trayectoria predicha por (3) y la observada, sobre todas las ventanas.
 3. **Optimización.** Adam durante 1500 épocas, con tasas de 0,05 para los pesos, 0,02 para los demás parámetros físicos y 0,003 para la red, y el gradiente recortado en 10. Después, L-BFGS solo sobre los parámetros físicos.
