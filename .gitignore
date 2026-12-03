@@ -53,6 +53,9 @@ results/models/*
 !data/processed/uncertain/wc0_amp_n05.npz
 # Datasets de 2 s a 2 kHz (esc_gen_largo.py), con su ruido escalado.
 !data/processed/uncertain/*_2s*.npz
+# Los de amplitud grande no (unos 300 MB). Se regeneran iguales con
+# esc_gen_amplitud.py y esc_gen_ruido.py, como indica LEEME_corridas_amplitud.md.
+data/processed/uncertain/*_amp_2s*.npz
 !results/escalado/models/
 !results/escalado/models/*.pt
 
